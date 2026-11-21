@@ -182,7 +182,8 @@
       "select_showtime": "Chọn suất chiếu",
       "you_may_like": "Có thể bạn cũng thích",
       "browse_all": "Xem tất cả phim"
-    }
+    },
+    "load_more_failed": "Không tải thêm được phim. Vui lòng thử lại."
   },
   "tickets": {
     "upcoming": "Vé Sắp Tới",
@@ -311,7 +312,8 @@
         "retry": "Thử Lại",
         "open_ticket": "Xem Vé",
         "back_to_ticket": "Về Trang Vé"
-      }
+      },
+      "lookup_failed": "Không thể xác minh email này — kiểm tra kết nối rồi thử lại."
     },
     "modify": {
       "title": "Sửa Vé",
@@ -405,7 +407,8 @@
       },
       "failed_retry": "Thử Lại",
       "failed_contact_support": "Liên Hệ Hỗ Trợ"
-    }
+    },
+    "download_failed": "Không lưu được ảnh vé. Vui lòng thử lại."
   },
   "notif": {
     "title": "Thông Báo",
@@ -1630,5 +1633,143 @@
       "cancelled": "Đã hủy vé",
       "cancelled_refund": "Đã hủy vé — hoàn tiền đang xử lý"
     }
+  },
+  "refund_policy": {
+    "title": "Chính sách hoàn vé",
+    "intro": "Chính sách này giải thích khi nào và cách bạn có thể hủy vé đã đặt để được hoàn tiền trên PrimeSeat. Khi hoàn tất đặt vé, bạn đồng ý với các điều khoản này.",
+    "sections": [
+      {
+        "title": "Trường hợp được hoàn tiền",
+        "body": "Vé chưa sử dụng có thể hủy để hoàn tiền bất cứ lúc nào trước giờ chiếu. Vé đã được check-in hoặc của suất chiếu đã bắt đầu không được hoàn tiền. Đặt vé theo nhóm được hoàn theo từng vé — bạn có thể hủy một phần."
+      },
+      {
+        "title": "Cách hủy vé",
+        "body": "Mở My Tickets, chọn vé muốn hủy và chọn Hủy vé. Kiểm tra số tiền hoàn hiển thị rồi xác nhận. Việc hủy là cuối cùng sau khi xác nhận — ghế được giải phóng ngay và không thể khôi phục."
+      },
+      {
+        "title": "Thời hạn hủy",
+        "body": "Bạn có thể hủy miễn phí cho đến thời điểm suất chiếu bắt đầu. Hủy sau khi suất chiếu đã bắt đầu, hoặc vé không đến (no-show), không đủ điều kiện hoàn tiền."
+      },
+      {
+        "title": "Thay đổi không phải là hủy",
+        "body": "Đổi ghế, suất chiếu hoặc đồ ăn sử dụng luồng Modify thay vì hủy. Chênh lệch giá được tự động thu hoặc hoàn. Thay đổi không hủy booking — chỉ luồng Cancel mới hủy."
+      },
+      {
+        "title": "Vé đã chuyển nhượng",
+        "body": "Khi lệnh chuyển nhượng còn chờ, bạn có thể rút lại bất cứ lúc nào. Sau khi người nhận chấp nhận và thanh toán, vé thuộc về họ và yêu cầu hoàn tiền phải do chủ vé mới gửi qua bộ phận hỗ trợ."
+      },
+      {
+        "title": "Thời gian hoàn tiền",
+        "body": "Hoàn tiền đã duyệt được trả về phương thức thanh toán ban đầu. Chuyển khoản ngân hàng và ví điện tử thường mất 3–7 ngày làm việc tùy nhà cung cấp. Số tiền hoàn được hiển thị trước khi bạn xác nhận hủy."
+      },
+      {
+        "title": "Khiếu nại",
+        "body": "Nếu hoàn tiền chưa về trong thời gian quy định hoặc số tiền không đúng, liên hệ hỗ trợ kèm mã đặt vé để chúng tôi kiểm tra."
+      }
+    ],
+    "note": "Chính sách có thể được cập nhật theo thời gian. Phiên bản hiển thị tại thời điểm bạn hủy là phiên bản áp dụng."
+  },
+  "help": {
+    "title": "Trung tâm trợ giúp",
+    "subtitle": "Câu trả lời cho những thắc mắc phổ biến nhất — đặt vé, thanh toán, vé và tài khoản.",
+    "categories": [
+      {
+        "title": "Đặt vé",
+        "items": [
+          {
+            "q": "Làm sao để đặt vé?",
+            "a": "Mở trang phim, chọn suất chiếu, chọn ghế và đồ ăn, nhập thông tin liên hệ rồi thanh toán. Vé điện tử xuất hiện trong My Tickets ngay khi thanh toán được xác nhận."
+          },
+          {
+            "q": "Ghế được giữ bao lâu trong quá trình thanh toán?",
+            "a": "Ghế được giữ trong khi bạn hoàn tất đặt vé và thanh toán. Nếu thoát khỏi luồng hoặc hết thời gian giữ, ghế tự động trả lại — chỉ cần bắt đầu lại để chọn ghế mới."
+          },
+          {
+            "q": "Có đổi ghế hoặc suất chiếu sau khi đặt được không?",
+            "a": "Được — mở vé trong My Tickets và chọn Modify Ticket. Bạn có thể đổi suất chiếu, ghế hoặc đồ ăn; chênh lệch giá được tự động thu hoặc hoàn."
+          },
+          {
+            "q": "Có đặt vé giúp người khác được không?",
+            "a": "Được. Vé gắn với tài khoản đặt vé, nhưng bạn có thể chuyển nhượng cho một người dùng PrimeSeat khác sau khi thanh toán."
+          }
+        ]
+      },
+      {
+        "title": "Thanh toán",
+        "items": [
+          {
+            "q": "PrimeSeat hỗ trợ phương thức thanh toán nào?",
+            "a": "Chúng tôi hỗ trợ các phương thức hiển thị khi thanh toán — thường là QR chuyển khoản, ví điện tử và thẻ được hỗ trợ. Tùy chọn khả dụng phụ thuộc khu vực của bạn."
+          },
+          {
+            "q": "Thanh toán thành công nhưng vé chưa sẵn sàng",
+            "a": "Thanh toán được xác nhận bất đồng bộ. Hãy ở lại trang trạng thái — trang tự cập nhật khi nhà cung cấp xác nhận. Bạn cũng có thể kiểm tra My Tickets sau ít phút."
+          },
+          {
+            "q": "Nếu thanh toán hết hạn hoặc thất bại thì sao?",
+            "a": "Yêu cầu thanh toán hết hạn sẽ đóng — không có khoản phí nào. Bắt đầu thanh toán mới từ trang trạng thái đặt vé hoặc My Tickets để thử lại."
+          },
+          {
+            "q": "Khi nào tôi nhận được hoàn tiền?",
+            "a": "Hoàn tiền theo Chính sách hoàn vé: vé chưa sử dụng hủy trước giờ chiếu được hoàn về phương thức thanh toán ban đầu, thường trong 3–7 ngày làm việc."
+          }
+        ]
+      },
+      {
+        "title": "Vé & check-in",
+        "items": [
+          {
+            "q": "Check-in bằng QR hoạt động thế nào?",
+            "a": "Xuất trình mã QR trên vé tại cổng rạp. Nhân viên quét để check-in — hãy đến sớm vì cửa thường đóng ngay sau giờ chiếu."
+          },
+          {
+            "q": "Có chuyển nhượng vé cho bạn bè được không?",
+            "a": "Được. Mở vé, chọn Transfer, nhập email tài khoản người nhận và xác nhận. Họ chấp nhận và thanh toán phí chuyển nhượng trước khi vé trở thành của họ."
+          },
+          {
+            "q": "Làm sao để tải hoặc in vé?",
+            "a": "Mở vé và chọn Download Ticket để lưu ảnh, hoặc Print để in. Mã QR hoạt động với cả hai."
+          },
+          {
+            "q": "Tôi làm mất vé — phải làm sao?",
+            "a": "Vé luôn có trong My Tickets khi bạn đăng nhập, nên chỉ cần đăng nhập lại trên bất kỳ thiết bị nào."
+          }
+        ]
+      },
+      {
+        "title": "Tài khoản",
+        "items": [
+          {
+            "q": "Tại sao không đăng nhập được?",
+            "a": "Kiểm tra lại email và mật khẩu. Nếu tài khoản bị khóa do vi phạm điều khoản, đăng nhập sẽ bị chặn — liên hệ hỗ trợ nếu bạn cho rằng đây là nhầm lẫn."
+          },
+          {
+            "q": "Đổi thông tin hồ sơ hoặc mật khẩu ở đâu?",
+            "a": "Vào Profile → Edit để đổi thông tin, hoặc Profile → Password để đặt mật khẩu mới."
+          },
+          {
+            "q": "Thông tin thanh toán của tôi có được lưu không?",
+            "a": "Chúng tôi không bao giờ lưu số thẻ hay thông tin ví điện tử. Thanh toán do nhà cung cấp xử lý và chúng tôi chỉ giữ mã giao dịch."
+          }
+        ]
+      }
+    ],
+    "contact_cta": "Vẫn cần hỗ trợ?",
+    "contact_cta_desc": "Đội ngũ hỗ trợ phản hồi trong một ngày làm việc.",
+    "contact_link": "Liên hệ hỗ trợ"
+  },
+  "contact": {
+    "title": "Liên hệ với chúng tôi",
+    "subtitle": "Thắc mắc về đặt vé, thanh toán hay tài khoản — chúng tôi luôn sẵn sàng hỗ trợ.",
+    "email_label": "Email hỗ trợ",
+    "email_value": "support@primeseat.vn",
+    "hours_label": "Giờ hỗ trợ",
+    "hours_value": "Thứ Hai – Thứ Sáu, 9:00 – 18:00 (GMT+7)",
+    "response_value": "Chúng tôi thường phản hồi trong một ngày làm việc.",
+    "help_label": "Xem Trung tâm trợ giúp",
+    "help_desc": "Câu trả lời nhanh về đặt vé, thanh toán, vé và tài khoản.",
+    "refund_label": "Chính sách hoàn vé",
+    "refund_desc": "Khi nào và cách thức hủy vé, hoàn tiền hoạt động.",
+    "note": "Với sự cố khẩn cấp tại rạp vào ngày chiếu, vui lòng liên hệ nhân viên rạp trước — họ có thể hỗ trợ check-in trực tiếp."
   }
 }
