@@ -7,6 +7,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { getBookingById, getPaymentIntent } from "../api";
 import { createPaymentIntentAction, simulatePaymentAction, syncPaymentAction } from "../action";
 import { usePaymentAttempt } from "./usePaymentAttempt";
+import { toUserFacingError } from "@/libs/utils";
 import type {
   BookingDetail,
   PaymentIntent,
@@ -151,7 +152,10 @@ export function usePaymentIntent({
       if (!result.success) {
         // The window closed between the server render and this call.
         if (result.code === "BOOKING_EXPIRED") setIsClosed(true);
-        else setErrorMessage(result.error);
+        else
+          setErrorMessage(
+            toUserFacingError({ status: result.status, message: result.error }, translate),
+          );
         return;
       }
       setIntent(result.data);
@@ -171,7 +175,7 @@ export function usePaymentIntent({
       const current = await getPaymentIntent(bookingId, token);
       if ("error" in current) {
         if (current.error.status === 404) await openIntent();
-        else setErrorMessage(current.error.message);
+        else setErrorMessage(toUserFacingError(current.error, translate));
         return;
       }
       // A pending row with no provider handle is the one `POST /bookings`
@@ -182,7 +186,7 @@ export function usePaymentIntent({
       }
       setIntent(current.data);
     })();
-  }, [bookingId, isClosed, openIntent, token, setErrorMessage]);
+  }, [bookingId, isClosed, openIntent, token, setErrorMessage, translate]);
 
   const intentStatus = intent?.status ?? null;
 

@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { createBookingAction } from "@/features/booking/action";
 import { normalizePhone } from "@/libs/validation";
+import { toUserFacingError } from "@/libs/utils";
 
 interface SubmitBookingResult {
   /** Whether a gateway is selected, so the pay CTA may be enabled. */
@@ -86,7 +87,9 @@ export function useSubmitBooking(): SubmitBookingResult {
         return;
       }
       if (!created.success) {
-        setErrorMessage(created.error);
+        setErrorMessage(
+          toUserFacingError({ status: created.status, message: created.error }, translate),
+        );
         return;
       }
 

@@ -17,7 +17,12 @@ export default async function TransferPaymentPage({ params }: { params: Promise<
     getPaymentMethods(locale),
   ]);
 
-  if ("error" in ticketResult) notFound();
+  // Only a real 404 means the ticket/transfer is gone — a 5xx or network
+  // failure must surface as an error, not a fake "not found" page.
+  if ("error" in ticketResult) {
+    if (ticketResult.error.status === 404) notFound();
+    throw new Error(ticketResult.error.message || "Failed to load ticket");
+  }
 
   const ticket = ticketResult.data;
   const incoming = "incomingTransfer" in ticket ? ticket.incomingTransfer : undefined;
@@ -32,7 +37,7 @@ export default async function TransferPaymentPage({ params }: { params: Promise<
       paymentExpiresAt={incoming.paymentExpiresAt}
       paymentMethods={catalog?.methods ?? []}
       isDemo={catalog?.demo ?? false}
-      catalogError={"error" in catalogResult ? catalogResult.error.message : null}
+      catalogError={"error" in catalogResult ? catalogResult.error : null}
     />
   );
 }

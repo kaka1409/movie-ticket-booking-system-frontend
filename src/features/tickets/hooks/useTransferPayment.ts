@@ -18,6 +18,7 @@ import type {
   SimulatedOutcome,
 } from "@/features/booking/types";
 import { getTicketOwnership } from "../api";
+import { toUserFacingError } from "@/libs/utils";
 
 /** Provider poll cadence: fast enough to feel live, cheap enough for a demo. */
 const INTENT_POLL_INTERVAL_MS = 3000;
@@ -104,7 +105,7 @@ export function useTransferPayment({
           return;
         }
         setStage("paying");
-        messages.setErrorMessage(ownership.error.message);
+        messages.setErrorMessage(toUserFacingError(ownership.error, translate));
         return;
       }
       if (ownership.data.viewerRole === "owner") {
@@ -114,7 +115,7 @@ export function useTransferPayment({
       }
       setStage("refunded");
     },
-    [goToTicket, ticketId, token],
+    [goToTicket, ticketId, token, translate],
   );
 
   const applyIntent = useCallback(
@@ -208,7 +209,9 @@ export function useTransferPayment({
             setStage("expired");
             return;
           }
-          setErrorMessage(result.error);
+          setErrorMessage(
+            toUserFacingError({ status: result.status, message: result.error }, translate),
+          );
           return;
         }
         applyIntent(result.data, { setErrorMessage, setNotice });
@@ -230,13 +233,14 @@ export function useTransferPayment({
       if ("error" in current) {
         // 404 = this deal never had a charge, which is the picker's starting
         // point; any other failure still lets the recipient try to open one.
-        if (current.error.status !== 404) setErrorMessage(current.error.message);
+        if (current.error.status !== 404)
+          setErrorMessage(toUserFacingError(current.error, translate));
         setStage("choosing");
         return;
       }
       applyIntent(current.data, { setErrorMessage, setNotice });
     })();
-  }, [applyIntent, token, transferId, setErrorMessage, setNotice]);
+  }, [applyIntent, token, transferId, setErrorMessage, setNotice, translate]);
 
   useEffect(() => {
     if (!token || stage !== "paying" || intent?.status !== "pending") return;

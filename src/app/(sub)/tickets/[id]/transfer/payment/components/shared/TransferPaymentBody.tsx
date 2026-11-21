@@ -18,6 +18,7 @@ import PaymentMethodCard from "@/components/shared/payment/PaymentMethodCard";
 import PaymentQrCard from "@/components/shared/payment/PaymentQrCard";
 import { useTicketDetail } from "@/features/tickets/contexts/TicketDetailContext";
 import type { TransferPaymentViewProps } from "./TransferPaymentScreen";
+import { toUserFacingError } from "@/libs/utils";
 
 /** One terminal stage: icon, what happened, and where the recipient can go. */
 function StagePanel({
@@ -77,7 +78,9 @@ export default function TransferPaymentBody({
     case "choosing":
       return (
         <div className="space-y-4">
-          {view.catalogError && <ErrorAlert message={view.catalogError} />}
+          {view.catalogError && (
+            <ErrorAlert message={toUserFacingError(view.catalogError, translate)} />
+          )}
 
           <section className="space-y-3">
             <MicroLabel className="text-(--color-text-muted)">

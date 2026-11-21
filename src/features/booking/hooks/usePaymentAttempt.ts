@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { BookingActionResult } from "../action";
 import type { PaymentOutcomeWithIntent, SimulatedOutcome } from "../types";
+import { toUserFacingError } from "@/libs/utils";
 
 export interface PaymentAttemptControls {
   isSyncing: boolean;
@@ -62,7 +63,7 @@ export function usePaymentAttempt({
               ? translate("booking.payment.qr.demo_unavailable")
               : result.status === 409
                 ? translate("booking.payment.qr.no_open_payment")
-                : result.error,
+                : toUserFacingError({ status: result.status, message: result.error }, translate),
           );
           return;
         }
@@ -85,7 +86,9 @@ export function usePaymentAttempt({
     try {
       const result = await syncAction(token);
       if (!result.success) {
-        setErrorMessage(result.error);
+        setErrorMessage(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
       applyOutcome(result.data, { setErrorMessage, setNotice });

@@ -17,7 +17,7 @@ export interface TransferPaymentViewProps {
   paymentExpiresAt: string | null;
   methodLabel: string;
   isDemo: boolean;
-  catalogError: string | null;
+  catalogError: { status: number; message: string } | null;
   paymentMethods: PaymentMethodOption[];
   selectedMethodId: string;
   onSelectMethod: (method: PaymentMethodOption) => void;
@@ -43,7 +43,7 @@ export default function TransferPaymentScreen({
   paymentExpiresAt: string | null;
   paymentMethods: PaymentMethodOption[];
   isDemo: boolean;
-  catalogError: string | null;
+  catalogError: { status: number; message: string } | null;
 }) {
   const { ticket } = useTicketDetail();
   const payment = useTransferPayment({ ticketId: ticket.id, transferId });
