@@ -60,11 +60,24 @@ export function useCancelFlow(): CancelFlow {
         setView("success");
         return;
       }
-      setErrorMessage(getCancelErrorMessage(translate, { message: state.error, code: state.code }));
+      setErrorMessage(
+        getCancelErrorMessage(translate, {
+          message: state.error,
+          code: state.code,
+          status: state.status,
+        }),
+      );
       setView("failed");
-      notify(getCancelErrorMessage(translate, { message: state.error, code: state.code }), {
-        variant: "error",
-      });
+      notify(
+        getCancelErrorMessage(translate, {
+          message: state.error,
+          code: state.code,
+          status: state.status,
+        }),
+        {
+          variant: "error",
+        },
+      );
     });
   };
 

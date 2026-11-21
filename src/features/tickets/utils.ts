@@ -1,18 +1,19 @@
-import { toLocaleTag } from "@/libs/utils";
+import { toLocaleTag, toUserFacingError } from "@/libs/utils";
 import type { ModificationType } from "./types";
 
 /**
  * Backend rejection → locale key. The backend's prose is canonical English, so
  * the code is the only stable hook; an unmapped code keeps the server message
- * rather than hiding the reason.
+ * only for 4xx — a 5xx/transport body can carry internals.
  */
 function localizeFailure(
   translate: (key: string) => string,
   keys: Record<string, string>,
-  failure: { message: string; code?: string },
+  failure: { message: string; code?: string; status?: number },
 ): string {
   const key = failure.code ? keys[failure.code] : undefined;
-  return key ? translate(key) : failure.message;
+  if (key) return translate(key);
+  return toUserFacingError({ status: failure.status, message: failure.message }, translate);
 }
 
 /**
@@ -34,7 +35,7 @@ const MODIFY_ERROR_KEYS: Record<string, string> = {
 /** Localized explanation of a rejected modification, falling back to the server text. */
 export function getModifyErrorMessage(
   translate: (key: string) => string,
-  failure: { message: string; code?: string },
+  failure: { message: string; code?: string; status?: number },
 ): string {
   return localizeFailure(translate, MODIFY_ERROR_KEYS, failure);
 }
@@ -49,7 +50,7 @@ const CANCEL_ERROR_KEYS: Record<string, string> = {
 /** Localized explanation of a rejected cancellation, falling back to the server text. */
 export function getCancelErrorMessage(
   translate: (key: string) => string,
-  failure: { message: string; code?: string },
+  failure: { message: string; code?: string; status?: number },
 ): string {
   return localizeFailure(translate, CANCEL_ERROR_KEYS, failure);
 }
@@ -71,7 +72,7 @@ const TRANSFER_ERROR_KEYS: Record<string, string> = {
 /** Localized explanation of a rejected transfer, falling back to the server text. */
 export function getTransferErrorMessage(
   translate: (key: string) => string,
-  failure: { message: string; code?: string },
+  failure: { message: string; code?: string; status?: number },
 ): string {
   return localizeFailure(translate, TRANSFER_ERROR_KEYS, failure);
 }

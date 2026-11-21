@@ -60,11 +60,22 @@ export function useModifySubmit(): ModifySubmit {
 
       if (!result.success) {
         setErrorMessage(
-          getModifyErrorMessage(translate, { message: result.error, code: result.code }),
+          getModifyErrorMessage(translate, {
+            message: result.error,
+            code: result.code,
+            status: result.status,
+          }),
         );
-        notify(getModifyErrorMessage(translate, { message: result.error, code: result.code }), {
-          variant: "error",
-        });
+        notify(
+          getModifyErrorMessage(translate, {
+            message: result.error,
+            code: result.code,
+            status: result.status,
+          }),
+          {
+            variant: "error",
+          },
+        );
         return;
       }
 

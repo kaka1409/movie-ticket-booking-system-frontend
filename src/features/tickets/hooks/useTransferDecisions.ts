@@ -83,7 +83,11 @@ export function useTransferDecisions(): TransferDecisions {
   const error =
     isSettledNow || failure === null
       ? ""
-      : getTransferErrorMessage(translate, { message: failure.error, code: failure.code });
+      : getTransferErrorMessage(translate, {
+          message: failure.error,
+          code: failure.code,
+          status: failure.status,
+        });
 
   // Surface a failed decision once, without nagging on every render.
   useEffect(() => {

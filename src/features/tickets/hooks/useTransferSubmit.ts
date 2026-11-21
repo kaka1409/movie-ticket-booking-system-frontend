@@ -40,7 +40,11 @@ export function useTransferSubmit(): TransferSubmit {
   const error = state.success
     ? null
     : state.error
-      ? getTransferErrorMessage(translate, { message: state.error, code: state.code })
+      ? getTransferErrorMessage(translate, {
+          message: state.error,
+          code: state.code,
+          status: state.status,
+        })
       : null;
 
   return { formAction, isPending, error };

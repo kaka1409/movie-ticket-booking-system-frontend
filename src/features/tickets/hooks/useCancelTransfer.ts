@@ -28,16 +28,27 @@ export function useCancelTransfer() {
   useEffect(() => {
     if (state.success) router.refresh();
     else if (state.error) {
-      notify(getTransferErrorMessage(translate, { message: state.error, code: state.code }), {
-        variant: "error",
-      });
+      notify(
+        getTransferErrorMessage(translate, {
+          message: state.error,
+          code: state.code,
+          status: state.status,
+        }),
+        {
+          variant: "error",
+        },
+      );
     }
   }, [state, router, translate, notify]);
 
   const error = state.success
     ? ""
     : state.error
-      ? getTransferErrorMessage(translate, { message: state.error, code: state.code })
+      ? getTransferErrorMessage(translate, {
+          message: state.error,
+          code: state.code,
+          status: state.status,
+        })
       : "";
 
   return { cancelFormAction: formAction, isCancelPending: isPending, error };
