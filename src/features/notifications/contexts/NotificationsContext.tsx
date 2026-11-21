@@ -24,6 +24,9 @@ interface NotificationContextValue {
   notifications: Notification[];
   unreadCount: number;
   isInboxLoading: boolean;
+  /** First-load read failure — the list is empty because it never arrived. */
+  inboxError: boolean;
+  retryInbox: () => void;
   markRead: (id: string) => void;
   markAllRead: () => void;
 }
@@ -43,6 +46,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const { notify } = useToast();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const [inboxError, setInboxError] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
   const ownerRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -52,6 +57,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       ownerRef.current = user?.id ?? null;
       setNotifications([]);
       setHasLoaded(false);
+      setInboxError(false);
     }
 
     if (!isAuthenticated || !token) return;
@@ -106,9 +112,16 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     // new language).
     const resync = () => {
       void getNotifications(undefined, locale).then((result) => {
-        // Keep whatever is on screen: a failed resync must not empty the inbox.
-        if (!cancelled && "data" in result) setNotifications(result.data.items);
-        if (!cancelled) setHasLoaded(true);
+        if (cancelled) return;
+        if ("data" in result) {
+          setNotifications(result.data.items);
+          setInboxError(false);
+        } else {
+          // Only an empty inbox needs the error surface — a failed refresh
+          // over existing rows just keeps them.
+          setInboxError(result.error.status !== 401);
+        }
+        setHasLoaded(true);
       });
     };
 
@@ -142,7 +155,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       socket?.io.off("reconnect", handleReconnect);
       socket?.disconnect();
     };
-  }, [isAuthenticated, token, locale, notify, user?.id]);
+  }, [isAuthenticated, token, locale, notify, user?.id, reloadToken]);
 
   const markRead = useCallback(
     (id: string) => {
@@ -153,6 +166,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     },
     [token],
   );
+
+  const retryInbox = useCallback(() => {
+    setHasLoaded(false);
+    setReloadToken((token) => token + 1);
+  }, []);
 
   const markAllRead = useCallback(() => {
     setNotifications((previous) => previous.map((item) => ({ ...item, read: true })));
@@ -183,10 +201,20 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       notifications: visibleNotifications,
       unreadCount,
       isInboxLoading,
+      inboxError,
+      retryInbox,
       markRead,
       markAllRead,
     }),
-    [visibleNotifications, unreadCount, isInboxLoading, markRead, markAllRead],
+    [
+      visibleNotifications,
+      unreadCount,
+      isInboxLoading,
+      inboxError,
+      retryInbox,
+      markRead,
+      markAllRead,
+    ],
   );
 
   return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>;

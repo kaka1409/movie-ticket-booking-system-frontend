@@ -7,7 +7,15 @@ import NotificationCard from "./NotificationCard";
 
 export default function NotificationList() {
   const { translate } = useLocale();
-  const { notifications, unreadCount, isInboxLoading, markRead, markAllRead } = useNotifications();
+  const {
+    notifications,
+    unreadCount,
+    isInboxLoading,
+    inboxError,
+    retryInbox,
+    markRead,
+    markAllRead,
+  } = useNotifications();
 
   return (
     <div className="flex flex-col">
@@ -32,7 +40,21 @@ export default function NotificationList() {
           />
         ))}
 
-        {notifications.length === 0 && !isInboxLoading && (
+        {inboxError && notifications.length === 0 && !isInboxLoading && (
+          <div className="flex flex-col items-center justify-center h-64 gap-3">
+            <Bell size={40} className="text-(--color-border)" />
+            <p className="text-(--color-text-muted) text-sm">{translate("common.error")}</p>
+            <button
+              type="button"
+              onClick={retryInbox}
+              className="text-[11px] font-semibold text-(--color-gold) underline underline-offset-2"
+            >
+              {translate("common.try_again")}
+            </button>
+          </div>
+        )}
+
+        {notifications.length === 0 && !isInboxLoading && !inboxError && (
           <div className="flex flex-col items-center justify-center h-64 gap-3">
             <Bell size={40} className="text-(--color-border)" />
             <p className="text-(--color-text-muted) text-sm">

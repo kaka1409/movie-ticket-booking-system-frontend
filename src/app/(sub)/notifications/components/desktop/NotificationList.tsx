@@ -29,7 +29,15 @@ const TABS_ID_BASE = "notifications";
  */
 export default function NotificationList() {
   const { translate } = useLocale();
-  const { notifications, unreadCount, isInboxLoading, markRead, markAllRead } = useNotifications();
+  const {
+    notifications,
+    unreadCount,
+    isInboxLoading,
+    inboxError,
+    retryInbox,
+    markRead,
+    markAllRead,
+  } = useNotifications();
   const [tab, setTab] = useState<InboxTab>("all");
 
   const rows = useMemo(
@@ -88,6 +96,13 @@ export default function NotificationList() {
                     </div>
                   </div>
                 ))}
+              </div>
+            ) : inboxError && rows.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
+                <p className="text-sm text-(--color-text-muted)">{translate("common.error")}</p>
+                <Button variant="outline" size="sm" onClick={retryInbox}>
+                  {translate("common.try_again")}
+                </Button>
               </div>
             ) : rows.length === 0 ? (
               <EmptyState
