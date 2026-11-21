@@ -21,10 +21,10 @@ const EXPLORE_LINKS = [
 ] as const;
 
 const SUPPORT_LINKS = [
-  { labelKey: "layout.footer.help_center", href: "#" },
-  { labelKey: "layout.footer.contact_us", href: "mailto:support@primeseat.vn" },
-  { labelKey: "layout.footer.faqs", href: "#" },
-  { labelKey: "layout.footer.refund_policy", href: "#" },
+  { labelKey: "layout.footer.help_center", href: "/help" },
+  { labelKey: "layout.footer.contact_us", href: "/contact" },
+  { labelKey: "layout.footer.faqs", href: "/help" },
+  { labelKey: "layout.footer.refund_policy", href: "/refund-policy" },
 ] as const;
 
 const BOTTOM_LINKS = [
