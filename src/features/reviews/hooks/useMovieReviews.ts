@@ -24,6 +24,7 @@ import { formatRelativeTime } from "@/libs/date";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
+import { toUserFacingError } from "@/libs/utils";
 
 const PAGE_SIZE = REVIEWS_PAGE_SIZE;
 
@@ -69,7 +70,7 @@ export function useMovieReviews({
 }: {
   movieSlug: string;
   initialData: ReviewsResponse | null;
-  initialError: string | null;
+  initialError: import("@/libs/api-contract").ErrorResponse["error"] | null;
   initialVotes: ReviewVoteMap;
   anchorRef?: ScrollAnchor;
 }) {
@@ -81,7 +82,9 @@ export function useMovieReviews({
   const [rawReviews, setRawReviews] = useState<MovieReview[]>(initialData?.reviews ?? []);
   const [total, setTotal] = useState(initialData?.total ?? 0);
   const [summary, setSummary] = useState<ReviewSummary | null>(initialData?.ratingSummary ?? null);
-  const [error, setError] = useState<string | null>(initialError);
+  const [error, setError] = useState<string | null>(
+    initialError ? toUserFacingError(initialError, translate) : null,
+  );
   const [actionError, setActionError] = useState<string | null>(null);
   const [mutating, setMutating] = useState(false);
   const [loadingPage, setLoadingPage] = useState(false);
@@ -128,10 +131,12 @@ export function useMovieReviews({
         if (shouldScroll) scrollToAnchor();
         return true;
       }
-      setActionError(result.error);
+      setActionError(
+        toUserFacingError({ status: result.status, message: result.error }, translate),
+      );
       return false;
     },
-    [movieSlug, applyData, scrollToAnchor],
+    [movieSlug, applyData, scrollToAnchor, translate],
   );
 
   const goToPage = useCallback(
@@ -193,7 +198,9 @@ export function useMovieReviews({
       try {
         const result = await action();
         if (!result.success) {
-          setActionError(result.error);
+          setActionError(
+            toUserFacingError({ status: result.status, message: result.error }, translate),
+          );
           notify(translate("movies.detail.action_failed"), { variant: "error" });
           return false;
         }

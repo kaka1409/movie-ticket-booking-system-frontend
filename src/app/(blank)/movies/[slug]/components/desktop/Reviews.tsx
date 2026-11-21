@@ -20,7 +20,7 @@ export default function Reviews({
   filters,
 }: {
   initialData: ReviewsResponse | null;
-  initialError: string | null;
+  initialError: import("@/libs/api-contract").ErrorResponse["error"] | null;
   initialVotes: ReviewVoteMap;
   filters: ReviewFilter[];
 }) {

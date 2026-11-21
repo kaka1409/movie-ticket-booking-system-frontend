@@ -77,7 +77,7 @@ async function loadReviewBlock(slug: string, locale: "en" | "vn") {
 
   return {
     initialData: "error" in result ? null : result.data,
-    initialError: "error" in result ? result.error.message : null,
+    initialError: "error" in result ? result.error : null,
     initialVotes,
     filters,
   };

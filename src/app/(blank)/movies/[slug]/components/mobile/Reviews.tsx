@@ -15,7 +15,7 @@ import ReviewSortBar from "./ReviewSortBar";
 
 interface ReviewsProps {
   initialData: ReviewsResponse | null;
-  initialError: string | null;
+  initialError: import("@/libs/api-contract").ErrorResponse["error"] | null;
   initialVotes: ReviewVoteMap;
   filters: ReviewFilter[];
 }
