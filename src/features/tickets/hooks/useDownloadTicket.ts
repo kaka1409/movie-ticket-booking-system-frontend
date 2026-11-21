@@ -1,10 +1,14 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useToast } from "@/contexts/ToastContext";
+import { useLocale } from "@/contexts/LocaleContext";
 
 export function useDownloadTicket() {
   const [isDownloading, setIsDownloading] = useState(false);
   const ticketRef = useRef<HTMLDivElement>(null);
+  const { notify } = useToast();
+  const { translate } = useLocale();
 
   const downloadTicket = useCallback(
     async (filename: string = "ticket.png", target?: HTMLElement | null) => {
@@ -28,11 +32,12 @@ export function useDownloadTicket() {
         link.click();
       } catch (error) {
         console.error("Failed to download ticket:", error);
+        notify(translate("tickets.download_failed"), { variant: "error" });
       } finally {
         setIsDownloading(false);
       }
     },
-    [],
+    [notify, translate],
   );
 
   return { ticketRef, downloadTicket, isDownloading };
