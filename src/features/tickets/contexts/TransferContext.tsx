@@ -12,6 +12,9 @@ interface TransferContextType {
   /** A valid-looking email that resolved to nobody; drives the inline notice. */
   isRecipientMissing: boolean;
   setIsRecipientMissing: (isMissing: boolean) => void;
+  /** The lookup itself failed — distinct from "no such user", so the CTA can hint at a retry. */
+  isRecipientLookupFailed: boolean;
+  setIsRecipientLookupFailed: (isFailed: boolean) => void;
 }
 
 const TransferContext = createContext<TransferContextType | null>(null);
@@ -28,10 +31,20 @@ export function TransferProvider({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [recipient, setRecipient] = useState<Recipient | null>(null);
   const [isRecipientMissing, setIsRecipientMissing] = useState(false);
+  const [isRecipientLookupFailed, setIsRecipientLookupFailed] = useState(false);
 
   const value = useMemo(
-    () => ({ query, setQuery, recipient, setRecipient, isRecipientMissing, setIsRecipientMissing }),
-    [query, recipient, isRecipientMissing],
+    () => ({
+      query,
+      setQuery,
+      recipient,
+      setRecipient,
+      isRecipientMissing,
+      setIsRecipientMissing,
+      isRecipientLookupFailed,
+      setIsRecipientLookupFailed,
+    }),
+    [query, recipient, isRecipientMissing, isRecipientLookupFailed],
   );
 
   return <TransferContext.Provider value={value}>{children}</TransferContext.Provider>;

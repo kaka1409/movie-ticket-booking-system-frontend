@@ -12,7 +12,7 @@ import { useTransfer } from "@/features/tickets/contexts/TransferContext";
  */
 export default function RecipientField({ className = "" }: { className?: string }) {
   const { translate } = useLocale();
-  const { query, setQuery, recipient, isRecipientMissing } = useTransfer();
+  const { query, setQuery, recipient, isRecipientMissing, isRecipientLookupFailed } = useTransfer();
 
   return (
     <section className={`space-y-3 ${className}`}>
@@ -25,6 +25,12 @@ export default function RecipientField({ className = "" }: { className?: string 
         onChange={setQuery}
         placeholder={translate("tickets.transfer.email_placeholder")}
       />
+
+      {isRecipientLookupFailed && (
+        <p className="text-sm text-(--color-text-muted)">
+          {translate("tickets.transfer.lookup_failed")}
+        </p>
+      )}
 
       {isRecipientMissing && (
         <p className="text-sm text-red-400">

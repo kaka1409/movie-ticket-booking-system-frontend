@@ -18,7 +18,7 @@ import { isValidEmail } from "@/libs/validation";
  * otherwise.
  */
 export default function RecipientLookupAdopter() {
-  const { query, setRecipient, setIsRecipientMissing } = useTransfer();
+  const { query, setRecipient, setIsRecipientMissing, setIsRecipientLookupFailed } = useTransfer();
   const { token } = useAuth();
   const debouncedQuery = useDebouncedValue(query);
   const requestSequenceRef = useRef(0);
@@ -42,13 +42,15 @@ export default function RecipientLookupAdopter() {
         // Only a confirmed "no such user" may show the missing-recipient
         // notice — a lookup failure must not masquerade as an invalid email.
         setIsRecipientMissing(canSearch && !found && !isError);
+        setIsRecipientLookupFailed(canSearch && isError);
       })
       .catch(() => {
         if (requestSequence !== requestSequenceRef.current) return;
         setRecipient(null);
         setIsRecipientMissing(false);
+        setIsRecipientLookupFailed(canSearch);
       });
-  }, [debouncedQuery, setRecipient, setIsRecipientMissing, token]);
+  }, [debouncedQuery, setRecipient, setIsRecipientMissing, setIsRecipientLookupFailed, token]);
 
   return null;
 }
