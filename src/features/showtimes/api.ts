@@ -105,7 +105,7 @@ export const getMovieSchedule = cache(
       datesAvailable: !("error" in datesResult),
       date,
       cinemas: "error" in slotsResult ? [] : slotsResult.data.cinemas,
-      error: "error" in slotsResult ? slotsResult.error.message : null,
+      error: "error" in slotsResult ? slotsResult.error : null,
     };
   },
 );

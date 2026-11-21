@@ -11,6 +11,7 @@ import { getRoomDisplayName } from "@/libs/utils";
 import { DATE_STRIP_DAYS } from "@/features/showtimes/constants";
 import { buildFallbackDateChips, toShowtimeDateChips } from "@/features/showtimes/utils";
 import type { GroupedShowtimeCinema, ShowtimeSlot } from "@/features/showtimes/types";
+import { toUserFacingError } from "@/libs/utils";
 
 /* Group a cinema's slots by format so 2D / IMAX reads as separate blocks. */
 function groupByFormat(slots: ShowtimeSlot[]): [string, ShowtimeSlot[]][] {
@@ -126,7 +127,9 @@ export default function Showtimes() {
 
           {error && (
             <div className="flex flex-col items-center gap-2 rounded-(--radius-md) border border-(--color-border) bg-(--color-surface-2) px-4 py-6 text-center">
-              <p className="text-xs text-(--color-text-muted)">{error}</p>
+              <p className="text-xs text-(--color-text-muted)">
+                {toUserFacingError(error, translate)}
+              </p>
               <button
                 type="button"
                 onClick={retry}

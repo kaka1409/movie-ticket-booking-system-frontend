@@ -106,7 +106,7 @@ export interface MovieSchedule {
   datesAvailable: boolean;
   date: string;
   cinemas: GroupedShowtimeCinema[];
-  error: string | null;
+  error: import("@/libs/api-contract").ErrorResponse["error"] | null;
 }
 
 /** First-render seed for the home quick-booking widgets. */

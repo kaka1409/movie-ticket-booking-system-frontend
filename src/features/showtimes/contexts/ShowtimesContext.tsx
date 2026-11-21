@@ -21,7 +21,7 @@ interface ShowtimesContextType {
   /** The day the cinema list currently shows (server default until a switch). */
   activeDate: string;
   cinemas: GroupedShowtimeCinema[];
-  error: string | null;
+  error: import("@/libs/api-contract").ErrorResponse["error"] | null;
   /** True while a date switch or retry is in flight. */
   isPending: boolean;
   dates: ShowtimeDateOption[];
@@ -65,7 +65,7 @@ export function ShowtimesProvider({
   datesAvailable: boolean;
   today: string;
   initialCinemas: GroupedShowtimeCinema[];
-  initialError: string | null;
+  initialError: import("@/libs/api-contract").ErrorResponse["error"] | null;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -98,7 +98,7 @@ export function ShowtimesProvider({
         if (seq !== loadSeqRef.current) return;
         if ("error" in result) {
           setCinemas([]);
-          setError(result.error.message);
+          setError(result.error);
         } else {
           setCinemas(result.data.cinemas);
           setError(null);

@@ -9,6 +9,7 @@ import { useShowtimes } from "@/features/showtimes/contexts/ShowtimesContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { GroupedShowtimeCinema } from "@/features/showtimes/types";
 import { buildFallbackDateChips, toShowtimeDateChips } from "@/features/showtimes/utils";
+import { toUserFacingError } from "@/libs/utils";
 
 const BADGE_COLOR: Record<string, string> = {
   IMAX: "bg-(--color-gold) text-(--color-bg)",
@@ -151,7 +152,7 @@ export default function Showtimes() {
 
       {error && (
         <div className="rounded-2xl bg-(--color-surface) border border-(--color-border) p-4 flex flex-col items-center gap-3 text-center">
-          <p className="text-sm text-(--color-text-muted)">{error || translate("common.error")}</p>
+          <p className="text-sm text-(--color-text-muted)">{toUserFacingError(error, translate)}</p>
           <button
             type="button"
             onClick={retry}
