@@ -1,4 +1,5 @@
 import { getWishlist } from "@/features/wishlist/api";
+import SectionFallback from "@/components/ui/SectionFallback";
 import WishlistHydrate from "./components/mobile/WishlistHydrate";
 import WishlistMovieList from "./components/mobile/WishlistMovieList";
 import DesktopWishlistContent from "./components/desktop/WishlistContent";
@@ -9,6 +10,9 @@ export async function WishlistSection({
   wishlistPromise: ReturnType<typeof getWishlist>;
 }) {
   const result = await wishlistPromise;
+  if ("error" in result && result.error.status !== 401) {
+    return <SectionFallback error={result.error} />;
+  }
   const initialItems = "error" in result ? [] : result.data;
 
   return (

@@ -1,4 +1,5 @@
 import { getTicketsForTab } from "@/features/tickets/api";
+import SectionFallback from "@/components/ui/SectionFallback";
 import type { TicketTab } from "@/features/tickets/types";
 
 import UpcomingTicketList from "./components/mobile/UpcomingTicketList";
@@ -19,7 +20,7 @@ type TicketSectionProps = {
  * `cache()`-memoized loader, so the pair still costs one backend call.
  */
 export async function MobileTicketListSection({ tab, page, cookie, locale }: TicketSectionProps) {
-  const { upcoming, past, meta, isUnauthorized } = await getTicketsForTab(
+  const { upcoming, past, meta, error, isUnauthorized } = await getTicketsForTab(
     tab,
     page,
     cookie,
@@ -27,6 +28,7 @@ export async function MobileTicketListSection({ tab, page, cookie, locale }: Tic
   );
 
   if (isUnauthorized) return null;
+  if (error) return <SectionFallback error={error} />;
 
   return (
     <>
@@ -42,7 +44,7 @@ export async function MobileTicketListSection({ tab, page, cookie, locale }: Tic
 
 /** Desktop listing: its header carries the tab links and the row count. */
 export async function DesktopTicketsSection({ tab, page, cookie, locale }: TicketSectionProps) {
-  const { upcoming, past, meta, isUnauthorized } = await getTicketsForTab(
+  const { upcoming, past, meta, error, isUnauthorized } = await getTicketsForTab(
     tab,
     page,
     cookie,
@@ -50,6 +52,7 @@ export async function DesktopTicketsSection({ tab, page, cookie, locale }: Ticke
   );
 
   if (isUnauthorized) return null;
+  if (error) return <SectionFallback error={error} />;
 
   return <TicketsContent tab={tab} upcoming={upcoming} past={past} meta={meta} />;
 }
