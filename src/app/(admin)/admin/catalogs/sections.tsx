@@ -21,7 +21,7 @@ export async function CatalogsManagerSection() {
   if (results.some((result) => isUnauthorizedResult(result))) return null;
 
   const failed = results.find((result) => "error" in result);
-  if (failed && "error" in failed) return <AdminDataError message={failed.error.message} />;
+  if (failed && "error" in failed) return <AdminDataError error={failed.error} />;
 
   const pickEntries = (result: typeof genres): AdminCatalogEntry[] =>
     "data" in result ? result.data : [];

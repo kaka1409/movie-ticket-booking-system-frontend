@@ -8,7 +8,7 @@ export async function CinemasManagerSection() {
   const result = await getAdminCinemas();
 
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
 
   return <CinemasManager cinemas={result.data} />;
 }

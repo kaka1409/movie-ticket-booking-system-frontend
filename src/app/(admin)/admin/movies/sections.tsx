@@ -65,10 +65,10 @@ export async function MoviesManagerSection({
     return null;
   }
 
-  if ("error" in moviesResult) return <AdminDataError message={moviesResult.error.message} />;
-  if ("error" in genresResult) return <AdminDataError message={genresResult.error.message} />;
+  if ("error" in moviesResult) return <AdminDataError error={moviesResult.error} />;
+  if ("error" in genresResult) return <AdminDataError error={genresResult.error} />;
   if ("error" in ageRatingsResult) {
-    return <AdminDataError message={ageRatingsResult.error.message} />;
+    return <AdminDataError error={ageRatingsResult.error} />;
   }
 
   const genres: AdminCatalogEntry[] = genresResult.data;

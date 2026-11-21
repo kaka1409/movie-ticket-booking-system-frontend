@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { Skeleton } from "@/components/ui/Skeleton";
 import AdminButton from "@/app/(admin)/admin/components/shared/AdminButton";
-import { formatVND, getRoomDisplayName } from "@/libs/utils";
+import { formatVND, getRoomDisplayName, toUserFacingError } from "@/libs/utils";
 import {
   ADMIN_SEAT_KIND_CELL_CLASS,
   ADMIN_SEAT_KIND_SWATCH_CLASS,
@@ -126,11 +126,21 @@ export default function RoomSeatDiagram({
         if (cancelled) return;
 
         if (!typesResult.success) {
-          setLoadError(typesResult.error);
+          setLoadError(
+            toUserFacingError(
+              { status: typesResult.status, message: typesResult.error },
+              translate,
+            ),
+          );
           return;
         }
         if (!layoutResult.success) {
-          setLoadError(layoutResult.error);
+          setLoadError(
+            toUserFacingError(
+              { status: layoutResult.status, message: layoutResult.error },
+              translate,
+            ),
+          );
           return;
         }
 

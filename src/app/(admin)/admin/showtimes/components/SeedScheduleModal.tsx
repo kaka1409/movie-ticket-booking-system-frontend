@@ -10,6 +10,7 @@ import AdminFormModal from "@/app/(admin)/admin/components/shared/AdminFormModal
 import { ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from "@/features/admin/constants";
 import ErrorAlert from "@/components/ui/ErrorAlert";
 import { seedShowtimesAction } from "@/features/admin/actions/showtimes.action";
+import { toUserFacingError } from "@/libs/utils";
 import type {
   AdminSeedShowtimesInput,
   AdminSeedShowtimesResult,
@@ -57,7 +58,11 @@ export default function SeedScheduleModal({
     const response = await seedShowtimesAction(token, { ...input(), dryRun: asDryRun });
     setIsPending(false);
     if (!response.success || !response.data) {
-      setError(response.success ? translate("admin.common.load_failed") : response.error);
+      setError(
+        response.success
+          ? translate("admin.common.load_failed")
+          : toUserFacingError({ status: response.status, message: response.error }, translate),
+      );
       return;
     }
     if (asDryRun) {

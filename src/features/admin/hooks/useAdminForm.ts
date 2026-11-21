@@ -9,6 +9,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useToast } from "@/contexts/ToastContext";
 import type { AdminActionResult } from "../types";
 import { toAdminFieldErrors, type Translate } from "../schema";
+import { toUserFacingError } from "@/libs/utils";
 
 export interface AdminFormPersistContext<TEntity, TParsed> {
   token: string;
@@ -97,7 +98,9 @@ export function useAdminForm<TEntity, TValues, TParsed>({
     startTransition(async () => {
       const result = await persist({ token, entity: target, data });
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
 

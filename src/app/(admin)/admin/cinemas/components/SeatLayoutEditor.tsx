@@ -32,6 +32,7 @@ import {
   setRoomSeatLayoutAction,
 } from "@/features/admin/actions/cinemas.action";
 import type { AdminCinemaRoom, AdminSeatLayout, AdminSeatType } from "@/features/admin/types";
+import { toUserFacingError } from "@/libs/utils";
 
 const MAX_ROWS = 30;
 const MAX_COLS = 40;
@@ -159,11 +160,21 @@ export default function SeatLayoutEditor({
         if (cancelled) return;
 
         if (!typesResult.success) {
-          setLoadError(typesResult.error);
+          setLoadError(
+            toUserFacingError(
+              { status: typesResult.status, message: typesResult.error },
+              translate,
+            ),
+          );
           return;
         }
         if (!layoutResult.success) {
-          setLoadError(layoutResult.error);
+          setLoadError(
+            toUserFacingError(
+              { status: layoutResult.status, message: layoutResult.error },
+              translate,
+            ),
+          );
           return;
         }
 
@@ -250,7 +261,12 @@ export default function SeatLayoutEditor({
       const actionResult = await setRoomSeatLayoutAction(token, room.id, result.payload);
 
       if (!actionResult.success) {
-        setSubmitError(actionResult.error);
+        setSubmitError(
+          toUserFacingError(
+            { status: actionResult.status, message: actionResult.error },
+            translate,
+          ),
+        );
         return;
       }
 

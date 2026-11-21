@@ -13,6 +13,7 @@ import { ADMIN_CARD_CLASS, ADMIN_INPUT_CLASS } from "@/features/admin/constants"
 import { createCinemaSchema, toAdminFieldErrors } from "@/features/admin/schema";
 import { updateCinemaAction } from "@/features/admin/actions/cinemas.action";
 import { buildMapsHref } from "@/libs/geo";
+import { toUserFacingError } from "@/libs/utils";
 import type { AdminCinema, AdminCinemaRoom } from "@/features/admin/types";
 import CinemaFloorPlan from "./CinemaFloorPlan";
 import RoomSeatDiagram from "./RoomSeatDiagram";
@@ -122,7 +123,9 @@ export default function CinemaDetailPanel({
     startTransition(async () => {
       const result = await updateCinemaAction(token, cinema.id, payload);
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
       notify(translate("admin.common.saved"), { variant: "success" });

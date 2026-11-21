@@ -19,6 +19,7 @@ import {
 import { getCastMembersAction } from "@/features/admin/actions/cast.action";
 import type { AdminCastMember, AdminMovie, AdminMovieCastItem } from "@/features/admin/types";
 import { ADMIN_FORM_SAMPLES } from "@/features/admin/samples";
+import { toUserFacingError } from "@/libs/utils";
 
 interface CastFormState {
   name: string;
@@ -83,13 +84,13 @@ export default function MovieCastDialog({
     const result = await getMovieCastAction(token, slug);
 
     if (!result.success) {
-      setLoadError(result.error);
+      setLoadError(toUserFacingError({ status: result.status, message: result.error }, translate));
       return;
     }
 
     setLoadError(null);
     setCastItems(result.data.items);
-  }, [slug, token]);
+  }, [slug, token, translate]);
 
   const reloadCastMembers = useCallback(
     async (search: string) => {
@@ -164,7 +165,9 @@ export default function MovieCastDialog({
         : await addMovieCastAction(token, slug, payload);
 
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
 
@@ -183,7 +186,9 @@ export default function MovieCastDialog({
     startTransition(async () => {
       const result = await deleteMovieCastAction(token, slug, castId);
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
 

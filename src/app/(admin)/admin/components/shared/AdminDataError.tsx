@@ -4,15 +4,17 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { toUserFacingError } from "@/libs/utils";
 import { ADMIN_CARD_CLASS } from "@/features/admin/constants";
 import AdminButton from "@/app/(admin)/admin/components/shared/AdminButton";
 
 /**
  * In-place failure panel for a read that came back `{ error }`. Console reads
  * never throw (see `libs/api.ts`), so the route's `error.tsx` never sees them —
- * this keeps the page and its filters alive instead of blanking the route.
+ * this keeps the page and its filters alive instead of blanking the route. The
+ * server text only renders for 4xx; 5xx/transport collapses to the generic copy.
  */
-export default function AdminDataError({ message }: { message: string }) {
+export default function AdminDataError({ error }: { error: { status: number; message: string } }) {
   const { translate } = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -27,7 +29,9 @@ export default function AdminDataError({ message }: { message: string }) {
         <p className="text-sm font-bold text-(--color-text-primary)">
           {translate("admin.common.load_failed")}
         </p>
-        <p className="mt-1 max-w-md text-[12px] text-(--color-text-muted)">{message}</p>
+        <p className="mt-1 max-w-md text-[12px] text-(--color-text-muted)">
+          {toUserFacingError(error, translate)}
+        </p>
       </div>
 
       <AdminButton

@@ -33,7 +33,7 @@ export async function UsersManagerSection({
     dir: dir === "asc" ? "asc" : "desc",
   });
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
   return (
     <UsersManager
       users={result.data.users}

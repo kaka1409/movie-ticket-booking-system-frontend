@@ -59,7 +59,7 @@ export async function ShowtimesManagerSection({ movie, date }: AdminShowtimesQue
   ]) {
     if ("error" in result) {
       if (result.error.status === 401) return null;
-      return <AdminDataError message={result.error.message} />;
+      return <AdminDataError error={result.error} />;
     }
   }
   if ("error" in moviesResult) return null;

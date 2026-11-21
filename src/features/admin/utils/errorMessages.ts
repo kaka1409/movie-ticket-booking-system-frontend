@@ -1,4 +1,5 @@
 import type { AdminActionResult } from "../types";
+import { toUserFacingError } from "@/libs/utils";
 
 type Translate = (key: string) => string;
 
@@ -46,5 +47,7 @@ export function resolveAdminError(
 
   const key = failure.code ? (surfaceKeys[failure.code] ?? CODE_KEYS[failure.code]) : undefined;
 
-  return key ? translate(key) : failure.error;
+  return key
+    ? translate(key)
+    : toUserFacingError({ status: failure.status, message: failure.error }, translate);
 }

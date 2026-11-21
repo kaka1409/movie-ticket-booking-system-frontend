@@ -12,7 +12,7 @@ import ErrorAlert from "@/components/ui/ErrorAlert";
 import AdminButton from "@/app/(admin)/admin/components/shared/AdminButton";
 import AdminAvatar from "../../components/shared/AdminAvatar";
 import AdminPoster from "../../components/shared/AdminPoster";
-import { formatVND, getRoomDisplayName } from "@/libs/utils";
+import { formatVND, getRoomDisplayName, toUserFacingError } from "@/libs/utils";
 import { formatCalendarDate } from "@/libs/date";
 import { resolveAdminError } from "@/features/admin/utils/errorMessages";
 import {
@@ -48,13 +48,15 @@ export default function TicketDetailPanel({ ticket }: { ticket: AdminTicket }) {
       if (result.success) {
         setDetail(result.data);
       } else {
-        setLoadError(result.error);
+        setLoadError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [ticket.id, detailVersion]);
+  }, [ticket.id, detailVersion, translate]);
 
   const handleCheckIn = () => {
     if (!token) return;

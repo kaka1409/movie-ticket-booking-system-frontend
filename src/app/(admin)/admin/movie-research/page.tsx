@@ -20,8 +20,8 @@ async function ResearchSection() {
     getMovieResearchModels(),
   ]);
   if (isUnauthorizedResult(candidateResult) || isUnauthorizedResult(runResult)) return null;
-  if ("error" in candidateResult) return <AdminDataError message={candidateResult.error.message} />;
-  if ("error" in runResult) return <AdminDataError message={runResult.error.message} />;
+  if ("error" in candidateResult) return <AdminDataError error={candidateResult.error} />;
+  if ("error" in runResult) return <AdminDataError error={runResult.error} />;
   // Models feed the picker only — a provider outage must not blank the page.
   const models = "error" in modelResult ? [] : modelResult.data;
   return (

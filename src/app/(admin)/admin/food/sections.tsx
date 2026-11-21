@@ -8,7 +8,7 @@ export async function FoodManagerSection() {
   const result = await getAdminFoodItems();
 
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
 
   return <FoodManager items={result.data} />;
 }

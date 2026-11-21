@@ -23,7 +23,7 @@ import LiveBookingsFeed from "./components/operations/LiveBookingsFeed";
 export async function ActionQueueSection() {
   const result = await getAdminDashboardActionQueue();
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
   return <ActionQueueCard queue={result.data} />;
 }
 
@@ -31,7 +31,7 @@ export async function ActionQueueSection() {
 export async function KpiSection() {
   const result = await getAdminDashboardMetrics();
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
   return <AdminKpiRow kpi={result.data.kpi} analytics={result.data.analytics} />;
 }
 
@@ -40,7 +40,7 @@ export async function TopMoviesSection() {
   const locale = await getRequestLocale();
   const result = await getAdminDashboardTopMovies(locale);
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
   return <TopBoxOfficeTable movies={result.data} />;
 }
 
@@ -48,7 +48,7 @@ export async function TopMoviesSection() {
 export async function LiveShowtimesSection() {
   const result = await getAdminDashboardLiveShowtimes();
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
   return <LiveShowtimesMonitor showtimes={result.data} />;
 }
 
@@ -61,8 +61,8 @@ export async function LiveBookingsSection() {
   if (isUnauthorizedResult(bookingsResult) || isUnauthorizedResult(methodsResult)) {
     return null;
   }
-  if ("error" in bookingsResult) return <AdminDataError message={bookingsResult.error.message} />;
-  if ("error" in methodsResult) return <AdminDataError message={methodsResult.error.message} />;
+  if ("error" in bookingsResult) return <AdminDataError error={bookingsResult.error} />;
+  if ("error" in methodsResult) return <AdminDataError error={methodsResult.error} />;
   return <LiveBookingsFeed bookings={bookingsResult.data} paymentMethods={methodsResult.data} />;
 }
 
@@ -70,6 +70,6 @@ export async function LiveBookingsSection() {
 export async function PaymentHealthSection() {
   const result = await getAdminDashboardPaymentHealth();
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
   return <PaymentHealthCard health={result.data} />;
 }

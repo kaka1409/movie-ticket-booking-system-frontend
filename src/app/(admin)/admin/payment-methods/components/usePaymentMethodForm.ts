@@ -8,6 +8,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { createPaymentMethodSchema, toAdminFieldErrors } from "@/features/admin/schema";
 import { updatePaymentMethodAction } from "@/features/admin/actions/payments.action";
 import type { AdminPaymentMethod } from "@/features/admin/types";
+import { toUserFacingError } from "@/libs/utils";
 
 export interface PaymentMethodFormState {
   nameEn: string;
@@ -98,7 +99,9 @@ export function usePaymentMethodForm({
       });
 
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
 

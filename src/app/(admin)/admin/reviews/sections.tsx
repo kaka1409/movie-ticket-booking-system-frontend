@@ -48,8 +48,8 @@ export async function ReviewsManagerSection({
   if (isUnauthorizedResult(reviewsResult) || isUnauthorizedResult(moviesResult)) {
     return null;
   }
-  if ("error" in reviewsResult) return <AdminDataError message={reviewsResult.error.message} />;
-  if ("error" in moviesResult) return <AdminDataError message={moviesResult.error.message} />;
+  if ("error" in reviewsResult) return <AdminDataError error={reviewsResult.error} />;
+  if ("error" in moviesResult) return <AdminDataError error={moviesResult.error} />;
 
   return (
     // Remount on committed-filter change so unapplied draft edits cannot leak

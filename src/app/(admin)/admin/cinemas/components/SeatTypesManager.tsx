@@ -18,7 +18,7 @@ import {
   getAdminSeatTypesAction,
   updateSeatTypeAction,
 } from "@/features/admin/actions/cinemas.action";
-import { formatVND } from "@/libs/utils";
+import { formatVND, toUserFacingError } from "@/libs/utils";
 import type { AdminSeatType } from "@/features/admin/types";
 
 /** Public seat-map colours so the console previews what customers see. */
@@ -70,7 +70,9 @@ export default function SeatTypesManager({
     getAdminSeatTypesAction(token).then((result) => {
       if (cancelled) return;
       if (!result.success) {
-        setLoadError(result.error);
+        setLoadError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
       setSeatTypes(result.data);
@@ -79,7 +81,7 @@ export default function SeatTypesManager({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, token]);
+  }, [isOpen, token, translate]);
 
   const refresh = () => {
     if (!token) return;
@@ -263,7 +265,9 @@ function SeatTypeFormDialog({
         : await createSeatTypeAction(token, payload);
 
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
 

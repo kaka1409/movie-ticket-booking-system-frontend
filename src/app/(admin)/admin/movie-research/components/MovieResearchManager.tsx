@@ -20,6 +20,7 @@ import {
   runMovieResearchAction,
   updateMovieResearchCandidateAction,
 } from "@/features/admin/actions/movie-research.action";
+import { toUserFacingError } from "@/libs/utils";
 import ModelPicker from "./ModelPicker";
 import ResearchCandidateCard from "./ResearchCandidateCard";
 
@@ -171,7 +172,9 @@ export default function MovieResearchManager({
     startTransition(async () => {
       const result = await operation();
       if (!result.success) {
-        notify(result.error, { variant: "error" });
+        notify(toUserFacingError({ status: result.status, message: result.error }, translate), {
+          variant: "error",
+        });
         return;
       }
       onSuccess?.();

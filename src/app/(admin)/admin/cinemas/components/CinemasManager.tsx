@@ -29,6 +29,7 @@ import CinemaDetailPanel from "./CinemaDetailPanel";
 import CinemaMap from "./CinemaMap";
 import SeatLayoutEditor from "./SeatLayoutEditor";
 import SeatTypesManager from "./SeatTypesManager";
+import { toUserFacingError } from "@/libs/utils";
 
 export default function CinemasManager({ cinemas }: { cinemas: AdminCinema[] }) {
   const { translate } = useLocale();
@@ -274,7 +275,9 @@ function CinemaFormDialog({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
       const result = await createCinemaAction(token, payload);
 
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
 
@@ -446,7 +449,9 @@ function RoomFormDialog({
           });
 
       if (!result.success) {
-        setSubmitError(result.error);
+        setSubmitError(
+          toUserFacingError({ status: result.status, message: result.error }, translate),
+        );
         return;
       }
 

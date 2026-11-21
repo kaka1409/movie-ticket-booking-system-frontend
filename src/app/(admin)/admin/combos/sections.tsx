@@ -8,7 +8,7 @@ export async function CombosManagerSection() {
   const result = await getAdminCombos();
 
   if (isUnauthorizedResult(result)) return null;
-  if ("error" in result) return <AdminDataError message={result.error.message} />;
+  if ("error" in result) return <AdminDataError error={result.error} />;
 
   return <CombosManager combos={result.data} />;
 }
