@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useToast } from "@/contexts/ToastContext";
+import { useLocale } from "@/contexts/LocaleContext";
 import type { ErrorResponse } from "@/libs/api";
 import { buildMovieQuery, getMovies } from "../api";
 import type { Filters, Movie, MoviesMeta, Tab } from "../types";
@@ -85,6 +87,9 @@ export function useMovieListFeed({
   locale: "en" | "vn";
   deferInitialFetch?: boolean;
 }): MovieListFeed {
+  const { notify } = useToast();
+  const { translate } = useLocale();
+
   const initialKey = keyOf(initialQuery, initialFilters, locale);
 
   const [lists, setLists] = useState<Record<Tab, MovieListState>>({
@@ -247,6 +252,7 @@ export function useMovieListFeed({
       );
       if ("error" in result) {
         console.warn("loadMore failed:", result.error);
+        notify(translate("movies.load_more_failed"), { variant: "error" });
         return;
       }
 
@@ -277,6 +283,8 @@ export function useMovieListFeed({
     appliedFilters,
     currentKey,
     locale,
+    notify,
+    translate,
   ]);
 
   return {
