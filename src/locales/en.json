@@ -260,7 +260,7 @@
       "confirm_cta": "Confirm Transfer",
       "whole_ticket": "Whole ticket",
       "amount_label": "Ticket price",
-      "amount_hint": "They pay this to receive the ticket, and your original payment is refunded once they do.",
+      "amount_hint": "They pay this to receive the ticket, and your original payment is handled through the refund process once they do.",
       "pending_badge": "Transfer Pending",
       "pending_waiting": "Waiting for {name} to accept this ticket.",
       "awaiting_badge": "Awaiting Payment",
@@ -305,8 +305,8 @@
         "settled_desc": "Your payment cleared and the ticket moved to your account.",
         "expired_title": "Offer Closed",
         "expired_desc": "The payment window closed. Ask the sender to send the ticket again.",
-        "refund_title": "Payment Refunded",
-        "refund_desc": "This payment arrived after the offer closed, so it is being refunded in full.",
+        "refund_title": "Refund Queued",
+        "refund_desc": "This payment arrived after the offer closed, so it is queued for a full refund.",
         "declined_title": "Payment Declined",
         "declined_desc": "The payment did not go through — nothing was charged.",
         "retry": "Try Again",
@@ -381,20 +381,20 @@
       "policy_title": "Cancellation Policy",
       "policy_rule_1": "Cancellation is available until 2 hours before showtime.",
       "policy_rule_2": "Cancel before that point and you get back 100% of what you paid.",
-      "policy_rule_3": "Refund is returned to the original payment method.",
+      "policy_rule_3": "Refund is recorded for return to the original payment method.",
       "policy_rule_4": "Cancellation cannot be undone.",
       "done": "Done",
       "confirm_heading": "Cancel booking?",
       "confirm_description": "Are you sure you want to cancel this booking?",
       "confirm_you_receive": "You will receive",
-      "confirm_refund_text": "back to your original payment method.",
+      "confirm_refund_text": "recorded for refund to your original payment method.",
       "confirm_warning": "This action cannot be undone.",
       "confirm_cta": "Cancel Booking",
       "keep_ticket": "Keep My Ticket",
       "processing": "Processing cancellation...",
       "success_title": "Booking Cancelled",
-      "success_message": "Your booking has been cancelled and the refund is being processed.",
-      "success_refund_to": "Refund to",
+      "success_message": "Your booking has been cancelled and your refund request has been recorded. Refund processing by the payment provider will follow once that functionality becomes available.",
+      "success_refund_to": "Intended refund destination",
       "success_processing": "Processing",
       "success_view_ticket": "View Ticket",
       "success_back_home": "Back to Home",
@@ -1629,138 +1629,94 @@
       "checked_in": "Ticket checked in",
       "cancel_ticket": "Cancel ticket",
       "cancel_title": "Cancel this ticket?",
-      "cancel_body": "The entitlement is revoked and the current owner is refunded — the refund is queued for processing.",
+      "cancel_body": "The entitlement is revoked and a refund request for the current owner is queued for processing.",
       "cancelled": "Ticket cancelled",
       "cancelled_refund": "Ticket cancelled — refund queued"
     }
   },
   "refund_policy": {
     "title": "Refund Policy",
-    "intro": "This policy explains when and how you can cancel a ticket booking and receive a refund on PrimeSeat. By completing a booking you agree to these terms.",
+    "intro": "This policy explains when and how you can cancel a booking on PrimeSeat and what happens to your payment. By completing a booking you agree to these terms.",
     "sections": [
       {
-        "title": "What can be refunded",
-        "body": "Unused tickets can be cancelled for a refund at any time before the showtime starts. Tickets that have already been checked in, or for a showtime that has already started, are non-refundable. Group bookings are refunded per ticket — you may cancel part of a booking."
+        "title": "What can be cancelled",
+        "body": "A booking can be cancelled for a refund at any time up to 2 hours before the showtime begins. Each booking covers one ticket (all of its seats together), so cancellation always applies to the whole booking. Individual seats cannot be cancelled separately."
+      },
+      {
+        "title": "Cancellation deadline",
+        "body": "Self-service cancellation closes 2 hours before the showtime. After that point the booking can no longer be cancelled by you; please contact the cinema or support for assistance."
       },
       {
         "title": "How to cancel",
-        "body": "Open My Tickets, select the ticket you want to cancel, and choose Cancel Ticket. Review the refund amount shown, then confirm. The cancellation is final once confirmed — the seats are released immediately and cannot be recovered."
+        "body": "Open My Tickets, select the ticket you want to cancel, and choose Cancel Ticket. The cancellation is final once confirmed. The seats are released immediately and cannot be recovered."
       },
       {
-        "title": "Cancellation window",
-        "body": "You can cancel free of charge up to the moment the showtime begins. Cancellations made after the showtime has started, or for no-show bookings, are not eligible for a refund."
+        "title": "Refund amount",
+        "body": "A successful cancellation refunds 100% of the amount you paid for the booking, including seats and snacks. There is no cancellation fee."
       },
       {
         "title": "Modifications are not cancellations",
-        "body": "Changing seats, showtime or snacks uses the Modify flow instead. Price differences are charged or refunded automatically. A modification does not cancel the booking — only the Cancel flow does."
+        "body": "Changing seats or showtime uses the Modify flow instead. A ticket can be modified only once, only within the same movie and cinema, and only when the new seats have the same pricing. Changes that would alter the price are not supported; cancel and rebook instead."
       },
       {
         "title": "Transferred tickets",
-        "body": "While a transfer offer is pending you can withdraw it at any time. Once the recipient accepts and pays, the ticket belongs to them and refund requests must be raised by the new owner through support."
+        "body": "While a transfer offer is pending you can withdraw it at any time. Once the recipient accepts and pays, the ticket belongs to them: a later cancellation refunds the recipient's payment, not the original booking payment."
       },
       {
-        "title": "Refund processing",
-        "body": "Approved refunds are returned to the original payment method. Bank transfers and e-wallets typically take 3–7 business days depending on the provider. The refund amount is shown before you confirm the cancellation."
+        "title": "How refunds are processed",
+        "body": "Cancelling a booking creates a refund request, which PrimeSeat records against your payment immediately. Once the applicable refund-processing functionality is available, eligible refunds will be submitted to the payment provider for settlement. Completion will follow the provider's procedures and timelines. If a refund does not arrive, contact support with your booking code."
       },
       {
         "title": "Disputes",
-        "body": "If a refund does not arrive within the stated window or the amount looks wrong, contact support with your booking code and we will investigate."
+        "body": "If you believe a cancellation or refund was handled incorrectly, contact support with your booking code and we will investigate."
       }
     ],
-    "note": "This policy may be updated from time to time. The version shown at the time of your cancellation applies."
+    "note": "This policy may be updated from time to time. The version shown at the time of your cancellation applies.",
+    "meta": {
+      "effective_date": "January 21, 2026",
+      "version": "1.0-draft",
+      "on_this_page": "On this page",
+      "how_it_works": "How a refund works",
+      "related": "Related pages",
+      "updated_date": "Updated November 21, 2026"
+    },
+    "steps": [
+      {
+        "title": "Cancel your ticket",
+        "body": "Open My Tickets and choose Cancel Ticket before the 2-hour deadline."
+      },
+      {
+        "title": "Refund request recorded",
+        "body": "Your cancellation creates a refund request for 100% of the paid amount."
+      },
+      {
+        "title": "Provider settlement (when available)",
+        "body": "Once refund processing is available, eligible refunds are submitted to the payment provider; completion follows the provider's procedures and timelines. Until then, your refund request remains recorded as processing."
+      }
+    ],
+    "related": {
+      "help": "Help Center",
+      "help_desc": "Quick answers about bookings and payments.",
+      "faq": "FAQ",
+      "faq_desc": "Searchable answers to common questions.",
+      "contact": "Contact support",
+      "contact_desc": "Reach the support team directly."
+    }
   },
   "help": {
     "title": "Help Center",
-    "subtitle": "Answers to the questions we hear most — booking, payment, tickets and your account.",
-    "categories": [
-      {
-        "title": "Booking",
-        "items": [
-          {
-            "q": "How do I book a ticket?",
-            "a": "Open a movie, pick a showtime, choose your seats and snacks, then enter your contact details and pay. Your e-ticket appears in My Tickets as soon as payment is confirmed."
-          },
-          {
-            "q": "How long are seats held during checkout?",
-            "a": "Seats are held while you complete booking and payment. If you leave the flow or the hold expires, the seats return to sale automatically — just start again to pick new ones."
-          },
-          {
-            "q": "Can I change my seat or showtime after booking?",
-            "a": "Yes — open the ticket in My Tickets and use Modify Ticket. You can change the showtime, seats or snacks; any price difference is charged or refunded automatically."
-          },
-          {
-            "q": "Can I book for someone else?",
-            "a": "Yes. The ticket is tied to the booking account, but you can transfer it to another PrimeSeat user once payment is complete."
-          }
-        ]
-      },
-      {
-        "title": "Payment",
-        "items": [
-          {
-            "q": "Which payment methods are supported?",
-            "a": "We support the methods listed at checkout — typically bank transfer QR, e-wallets and supported cards. The available options depend on your region."
-          },
-          {
-            "q": "My payment succeeded but the ticket is not ready yet",
-            "a": "Payments are confirmed asynchronously. Stay on the status page — it updates automatically once the provider confirms. You can also check My Tickets a moment later."
-          },
-          {
-            "q": "What if my payment expires or fails?",
-            "a": "An expired payment intent simply closes — no charge is made. Start a new payment from the booking status page or My Tickets to try again."
-          },
-          {
-            "q": "When do I get a refund?",
-            "a": "Refunds follow the Refund Policy: unused tickets cancelled before the showtime are refunded to the original payment method, usually within 3–7 business days."
-          }
-        ]
-      },
-      {
-        "title": "Tickets & check-in",
-        "items": [
-          {
-            "q": "How does QR check-in work?",
-            "a": "Show the QR code on your ticket at the cinema entrance. Staff scan it to check you in — arrive early, as doors typically close shortly after the showtime begins."
-          },
-          {
-            "q": "Can I transfer my ticket to a friend?",
-            "a": "Yes. Open the ticket, choose Transfer, enter the recipient's account email and confirm. They accept and pay the transfer fee before the ticket becomes theirs."
-          },
-          {
-            "q": "How do I download or print my ticket?",
-            "a": "Open the ticket and use Download Ticket to save it as an image, or Print for a paper copy. The QR code works from either."
-          },
-          {
-            "q": "I lost my ticket — what now?",
-            "a": "Your tickets are always available in My Tickets while you are signed in, so sign in again on any device to see them."
-          }
-        ]
-      },
-      {
-        "title": "Account",
-        "items": [
-          {
-            "q": "Why can't I log in?",
-            "a": "Check your email and password. If your account was banned for violating the terms, login is blocked — contact support if you believe this is a mistake."
-          },
-          {
-            "q": "How do I update my profile or password?",
-            "a": "Go to Profile → Edit to change your details, or Profile → Password to set a new password."
-          },
-          {
-            "q": "Is my payment information stored?",
-            "a": "We never store card numbers or e-wallet credentials. Payments are handled by the provider and only a transaction reference is kept."
-          }
-        ]
-      }
-    ],
+    "subtitle": "Answers to the questions we hear most about booking, payment, tickets and your account.",
     "contact_cta": "Still need help?",
     "contact_cta_desc": "Our support team replies within one business day.",
-    "contact_link": "Contact support"
+    "contact_link": "Contact support",
+    "search_placeholder": "Search help topics…",
+    "question_count": "{count} questions",
+    "browse_faq": "Browse all questions",
+    "popular_title": "Popular questions"
   },
   "contact": {
     "title": "Contact Us",
-    "subtitle": "Questions about a booking, a payment or your account — we are here to help.",
+    "subtitle": "Questions about a booking, a payment or your account. We are here to help.",
     "email_label": "Email support",
     "email_value": "support@primeseat.vn",
     "hours_label": "Support hours",
@@ -1770,6 +1726,34 @@
     "help_desc": "Quick answers about booking, payment, tickets and your account.",
     "refund_label": "Refund Policy",
     "refund_desc": "When and how cancellations and refunds work.",
-    "note": "For urgent issues at the cinema on show day, please contact the venue staff first — they can check you in directly."
+    "note": "For urgent issues at the cinema on show day, please contact the venue staff first. They can check you in directly."
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Search answers about booking, payments, tickets, refunds and your account.",
+    "search_placeholder": "Search questions…",
+    "filter_label": "Filter by category",
+    "all_categories": "All",
+    "popular_title": "Popular questions",
+    "no_results": "No matching questions",
+    "no_results_desc": "Try a different keyword or browse another category.",
+    "clear_search": "Clear search",
+    "contact_cta": "Still need help?",
+    "contact_cta_desc": "Our support team replies within one business day.",
+    "contact_link": "Contact support"
+  },
+  "legal": {
+    "on_this_page": "On this page",
+    "related_pages": "Related pages",
+    "terms": "Terms of Service",
+    "terms_desc": "The rules that govern your use of PrimeSeat.",
+    "privacy": "Privacy Policy",
+    "privacy_desc": "How we collect, use and protect your data.",
+    "refund": "Refund Policy",
+    "refund_desc": "Cancellation windows, refund amounts and processing.",
+    "help": "Help Center",
+    "help_desc": "Quick answers about bookings and payments.",
+    "contact": "Contact support",
+    "updated": "Updated"
   }
 }
