@@ -10,7 +10,8 @@ export default function CreditsPage() {
       <p className="mb-3 text-xs font-bold tracking-[0.2em] text-(--color-gold) uppercase">
         PrimeSeat
       </p>
-      <h1 className="text-3xl font-bold text-(--color-text-primary)">
+      <h1 className="flex items-center gap-2.5 text-3xl font-bold text-(--color-text-primary)">
+        <span aria-hidden className="inline-block h-7 w-1 shrink-0 rounded-sm bg-(--color-gold)" />
         {translate("credits.title")}
       </h1>
       <section className="mt-8 rounded-2xl border border-(--color-border) bg-(--color-surface) p-6">

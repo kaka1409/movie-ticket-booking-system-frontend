@@ -6,6 +6,10 @@ interface StaticPageProps {
   children: ReactNode;
   /** Fine-print disclaimer rendered under the content (policy version notes etc.). */
   note?: string;
+  /** Match the desktop home/movie container width instead of the narrow reading column. */
+  wide?: boolean;
+  /** Gold vertical bar + gold title, matching the desktop page-header treatment. */
+  accentTitle?: boolean;
 }
 
 /**
@@ -13,10 +17,31 @@ interface StaticPageProps {
  * contact): one column that reads correctly inside the mobile `max-w-md`
  * shell and the desktop container, so these routes never need device trees.
  */
-export default function StaticPage({ title, subtitle, children, note }: StaticPageProps) {
+export default function StaticPage({
+  title,
+  subtitle,
+  children,
+  note,
+  wide = false,
+  accentTitle = false,
+}: StaticPageProps) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-10 md:px-8 md:py-14">
-      <h1 className="text-2xl font-bold text-(--color-text-primary) md:text-3xl">{title}</h1>
+    <main
+      className={`mx-auto w-full px-5 py-10 md:px-8 md:py-14 ${wide ? "max-w-7xl" : "max-w-3xl"}`}
+    >
+      <h1
+        className={`text-2xl font-bold text-(--color-text-primary) md:text-3xl ${
+          accentTitle ? "flex items-center gap-2.5" : ""
+        }`}
+      >
+        {accentTitle && (
+          <span
+            aria-hidden
+            className="inline-block h-7 w-1 shrink-0 rounded-sm bg-(--color-gold)"
+          />
+        )}
+        {title}
+      </h1>
       {subtitle && (
         <p className="mt-2 text-sm leading-6 text-(--color-text-secondary)">{subtitle}</p>
       )}
@@ -37,6 +62,14 @@ export function StaticPageCard({ title, children }: { title?: string; children: 
 }
 
 /** Body copy inside a `StaticPageCard`. */
-export function StaticPageText({ children }: { children: ReactNode }) {
-  return <p className="text-sm leading-6 text-(--color-text-secondary)">{children}</p>;
+export function StaticPageText({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <p className={`text-sm leading-6 ${className || "text-(--color-text-primary)"}`}>{children}</p>
+  );
 }
