@@ -24,7 +24,7 @@ export default function ContactPage() {
   const contact = messages.contact;
 
   return (
-    <StaticPage title={contact.title} subtitle={contact.subtitle}>
+    <StaticPage title={contact.title} subtitle={contact.subtitle} wide accentTitle>
       <StaticPageCard>
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex items-start gap-3">
