@@ -56,7 +56,7 @@ export default function TermsCheckbox({
         >
           {translate("auth.register.terms_prefix")}
           <Link
-            href="/terms"
+            href="/terms-of-service"
             onClick={(event) => event.stopPropagation()}
             className="text-(--color-gold) underline underline-offset-2 hover:text-(--color-gold-light)"
           >
@@ -64,7 +64,7 @@ export default function TermsCheckbox({
           </Link>
           {translate("auth.register.terms_and")}
           <Link
-            href="/privacy"
+            href="/privacy-policy"
             onClick={(event) => event.stopPropagation()}
             className="text-(--color-gold) underline underline-offset-2 hover:text-(--color-gold-light)"
           >

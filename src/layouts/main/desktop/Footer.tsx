@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { X, Play, Camera, BookOpen } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePathname } from "next/navigation";
@@ -23,15 +24,15 @@ const EXPLORE_LINKS = [
 const SUPPORT_LINKS = [
   { labelKey: "layout.footer.help_center", href: "/help" },
   { labelKey: "layout.footer.contact_us", href: "/contact" },
-  { labelKey: "layout.footer.faqs", href: "/help" },
+  { labelKey: "layout.footer.faqs", href: "/faq" },
   { labelKey: "layout.footer.refund_policy", href: "/refund-policy" },
 ] as const;
 
 const BOTTOM_LINKS = [
   { labelKey: "layout.footer.credits", href: "/credits" },
-  { labelKey: "layout.footer.privacy", href: "#" },
-  { labelKey: "layout.footer.terms", href: "#" },
-  { labelKey: "layout.footer.cookies", href: "#" },
+  { labelKey: "layout.footer.privacy", href: "/privacy-policy" },
+  { labelKey: "layout.footer.terms", href: "/terms-of-service" },
+  { labelKey: "layout.footer.cookies", href: "/privacy-policy#cookies" },
 ] as const;
 
 export default function Footer() {
@@ -47,7 +48,7 @@ export default function Footer() {
       }`}
     >
       <div className="mx-auto max-w-7xl px-8">
-        <div className="mb-10 grid grid-cols-[1.8fr_1fr_1fr_1.6fr] gap-10">
+        <div className="mb-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr_1.6fr] lg:gap-10">
           <div>
             <div className="mb-3.5 flex items-center gap-2">
               <Image
@@ -84,12 +85,12 @@ export default function Footer() {
             <ul className="flex list-none flex-col gap-2.5">
               {EXPLORE_LINKS.map(({ labelKey, href }) => (
                 <li key={labelKey}>
-                  <a
+                  <Link
                     href={href}
                     className={`inline-block text-[13px] text-(--color-text-muted) no-underline hover:text-(--color-gold-light) ${PRESS_SOFT_CLASS}`}
                   >
                     {translate(labelKey)}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -102,12 +103,12 @@ export default function Footer() {
             <ul className="flex list-none flex-col gap-2.5">
               {SUPPORT_LINKS.map(({ labelKey, href }) => (
                 <li key={labelKey}>
-                  <a
+                  <Link
                     href={href}
                     className={`inline-block text-[13px] text-(--color-text-muted) no-underline hover:text-(--color-gold-light) ${PRESS_SOFT_CLASS}`}
                   >
                     {translate(labelKey)}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -139,16 +140,16 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-(--color-border) pt-5">
+        <div className="flex flex-col gap-3 border-t border-(--color-border) pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-5">
             {BOTTOM_LINKS.map(({ labelKey, href }) => (
-              <a
+              <Link
                 key={labelKey}
                 href={href}
                 className={`inline-block text-[11px] tracking-wide text-(--color-text-muted) no-underline hover:text-(--color-gold-light) ${PRESS_SOFT_CLASS}`}
               >
                 {translate(labelKey)}
-              </a>
+              </Link>
             ))}
           </div>
           <p className="text-[11px] text-(--color-text-muted)">
