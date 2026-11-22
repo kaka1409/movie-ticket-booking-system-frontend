@@ -1636,7 +1636,7 @@
   },
   "refund_policy": {
     "title": "Chính sách hoàn vé",
-    "intro": "Chính sách này giải thích khi nào và cách bạn có thể hủy vé trên PrimeSeat cũng như payment của bạn được xử lý ra sao. Khi hoàn tất đặt vé, bạn đồng ý với các điều khoản này.",
+    "intro": "Chính sách này giải thích khi nào và cách bạn có thể hủy vé trên PrimeSeat cũng như khoản thanh toán của bạn được xử lý ra sao. Khi hoàn tất đặt vé, bạn đồng ý với các điều khoản này.",
     "sections": [
       {
         "title": "Trường hợp được hủy",
