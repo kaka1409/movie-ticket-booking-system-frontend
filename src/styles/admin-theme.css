@@ -190,9 +190,29 @@
 }
 
 .admin-table .admin-expand-panel > td {
-  padding: 1rem;
+  padding: 0;
   /* Matches the row surface so `surface-2` inputs inside stay visible. */
   background: var(--color-surface);
+}
+
+/* Height animation for the detail panel: the clip is a one-row grid
+   transitioning 0fr → 1fr; the inner box clips overflow so the panel grows
+   and shrinks smoothly instead of popping in. Sync the duration with
+   `EXPAND_ANIMATION_MS` in AdminTable.tsx. */
+.admin-expand-clip {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.26s ease;
+}
+
+.admin-expand-clip.is-open {
+  grid-template-rows: 1fr;
+}
+
+.admin-expand-clip-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 1rem;
 }
 
 /* The expand bar and its form panel are chrome, not data rows — the
@@ -268,6 +288,10 @@
   }
 
   .admin-table .admin-expand-panel > td {
+    padding: 0;
+  }
+
+  .admin-expand-clip-inner {
     padding: 0.75rem;
   }
 

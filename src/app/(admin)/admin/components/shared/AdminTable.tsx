@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { ArrowUpDown, ChevronDown, ChevronUp, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import EmptyState from "@/components/ui/EmptyState";
@@ -88,8 +88,33 @@ export default function AdminTable<TRow>({
   // page that owns the row data. Controlled mode stays for callers that need it.
   const isControlled = expandedRowId !== undefined || onToggleExpand !== undefined;
   const [internalExpandedId, setInternalExpandedId] = useState<string | null>(null);
-  const activeExpandedId = isControlled ? expandedRowId : internalExpandedId;
+  const activeExpandedId = (isControlled ? expandedRowId : internalExpandedId) ?? null;
   const isExpandable = Boolean(renderExpanded);
+
+  // Closing keeps the panel mounted for one animation cycle: `exitingRowId`
+  // holds the row that just collapsed so `ExpandClip` can transition shut
+  // before the `<tr>` unmounts. The swap is detected during render (the
+  // derived-state pattern) — an effect would run after the commit that
+  // already unmounted the panel, so the close animation would never paint.
+  const [exitingRowId, setExitingRowId] = useState<string | null>(null);
+  const [trackedExpandedId, setTrackedExpandedId] = useState(activeExpandedId);
+
+  if (trackedExpandedId !== activeExpandedId) {
+    const collapsedId = trackedExpandedId;
+    setTrackedExpandedId(activeExpandedId);
+    if (collapsedId !== null && collapsedId !== activeExpandedId) {
+      setExitingRowId(collapsedId);
+    }
+  }
+  if (exitingRowId !== null && exitingRowId === activeExpandedId) {
+    setExitingRowId(null);
+  }
+
+  useEffect(() => {
+    if (exitingRowId === null) return;
+    const timer = setTimeout(() => setExitingRowId(null), EXPAND_ANIMATION_MS);
+    return () => clearTimeout(timer);
+  }, [exitingRowId]);
   const handleToggleExpand = (row: TRow) => {
     if (isControlled) {
       onToggleExpand?.(row);
@@ -173,6 +198,8 @@ export default function AdminTable<TRow>({
           {rows.map((row) => {
             const rowId = getRowId(row);
             const isExpanded = activeExpandedId === rowId;
+            const isExiting = !isExpanded && exitingRowId === rowId;
+            const showPanel = isExpanded || isExiting;
 
             return (
               <Fragment key={rowId}>
@@ -214,15 +241,19 @@ export default function AdminTable<TRow>({
                           <ChevronDown
                             size={14}
                             aria-hidden
-                            className={isExpanded ? "rotate-180" : ""}
+                            className={`transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
                           />
                         </button>
                       </td>
                     </tr>
 
-                    {isExpanded && renderExpanded && (
+                    {showPanel && renderExpanded && (
                       <tr className="admin-expand-panel">
-                        <td colSpan={columns.length}>{renderExpanded(row, closePanel)}</td>
+                        <td colSpan={columns.length}>
+                          <ExpandClip open={isExpanded}>
+                            {renderExpanded(row, closePanel)}
+                          </ExpandClip>
+                        </td>
                       </tr>
                     )}
                   </>
@@ -232,6 +263,31 @@ export default function AdminTable<TRow>({
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** Matches the `grid-template-rows` transition in `admin-theme.css`. */
+const EXPAND_ANIMATION_MS = 260;
+
+/**
+ * Clip wrapper that animates the detail panel's height via the
+ * `grid-template-rows: 0fr → 1fr` trick. `open` is the desired state; the
+ * first frame always renders collapsed so the entrance transition has a 0fr
+ * origin, and a mid-close reopen reverses smoothly because the element stays
+ * mounted across the exit window.
+ */
+function ExpandClip({ open, children }: { open: boolean; children: ReactNode }) {
+  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div className={`admin-expand-clip${open && entered ? " is-open" : ""}`}>
+      <div className="admin-expand-clip-inner">{children}</div>
     </div>
   );
 }
