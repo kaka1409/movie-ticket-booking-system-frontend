@@ -12,7 +12,9 @@ interface LiveShowtimesMonitorProps {
 }
 
 /**
- * Live showtime operations monitor reporting active screens and seat fill rates.
+ * Cinema auditorium & screening operations monitor.
+ * Displays real-time auditorium capacity, occupancy progress, and session status
+ * in an authoritative operational board format.
  */
 export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitorProps) {
   const { translate, locale } = useLocale();
@@ -29,28 +31,33 @@ export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitor
       case "in_screen":
         return {
           label: translate("admin.dashboard.status_in_screen"),
-          className: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
+          className: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+          hasPulse: true,
         };
       case "almost_full":
         return {
           label: translate("admin.dashboard.status_almost_full"),
-          className: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+          className: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+          hasPulse: false,
         };
       case "sold_out":
         return {
           label: translate("admin.dashboard.status_sold_out"),
-          className: "bg-rose-500/15 text-rose-500 border-rose-500/30",
+          className: "bg-rose-500/10 text-rose-400 border-rose-500/30",
+          hasPulse: false,
         };
       case "ended":
         return {
           label: translate("admin.dashboard.status_ended"),
           className: "bg-(--color-surface-2) text-(--color-text-muted) border-(--color-border)",
+          hasPulse: false,
         };
       case "selling":
       default:
         return {
           label: translate("admin.dashboard.status_selling"),
-          className: "bg-sky-500/15 text-sky-500 border-sky-500/30",
+          className: "bg-sky-500/10 text-sky-400 border-sky-500/30",
+          hasPulse: false,
         };
     }
   };
@@ -58,19 +65,25 @@ export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitor
   return (
     <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card)">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-bold text-(--color-text-primary)">
-            {translate("admin.dashboard.live_showtimes_title")}
-          </h2>
-          <p className="text-2xs text-(--color-text-muted)">
-            {translate("admin.dashboard.live_showtimes_subtitle")}
-          </p>
+        <div className="flex items-center gap-2.5">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--color-gold) opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-(--color-gold)" />
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-(--color-text-primary)">
+              {translate("admin.dashboard.live_showtimes_title")}
+            </h2>
+            <p className="text-3xs text-(--color-text-muted)">
+              {translate("admin.dashboard.live_showtimes_subtitle")}
+            </p>
+          </div>
         </div>
 
         <Link
           href="/admin/showtimes"
           prefetch={false}
-          className="group inline-flex items-center gap-1 text-2xs font-semibold text-(--color-text-secondary) no-underline transition-colors hover:text-(--admin-accent-ink)"
+          className="group inline-flex items-center gap-1 font-mono text-3xs font-bold text-(--color-gold) transition-colors hover:text-(--color-gold-light)"
         >
           <span>{translate("admin.dashboard.view_all_showtimes")}</span>
           <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
@@ -78,80 +91,93 @@ export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitor
       </div>
 
       {visibleShowtimes.length === 0 ? (
-        <p className="mt-4 flex-1 rounded-xl border border-dashed border-(--color-border) px-4 py-8 text-center text-2xs text-(--color-text-muted)">
+        <p className="mt-4 flex-1 rounded-xl border border-dashed border-(--color-border) px-4 py-8 text-center text-xs text-(--color-text-muted)">
           {translate("admin.dashboard.empty_showtimes")}
         </p>
       ) : (
-        <div className="mt-4 flex-1 space-y-2.5 overflow-x-auto">
-          <div className="min-w-[560px]">
+        <div className="mt-4 flex-1 divide-y divide-(--color-border)/50 overflow-x-auto">
+          <div className="min-w-[540px]">
             {visibleShowtimes.map((item) => {
               const statusBadge = getStatusBadge(item.status);
-              const fillPercent = Math.round((item.bookedSeats / item.totalSeats) * 100);
+              const fillPercent = Math.min(
+                100,
+                Math.round((item.bookedSeats / (item.totalSeats || 1)) * 100),
+              );
 
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-3 border-b border-(--color-border)/50 py-2.5 last:border-b-0 hover:bg-(--color-surface-2)/30 px-2 rounded-lg transition-colors"
+                  className="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-(--color-surface-2)/40 px-2 rounded-lg"
                 >
                   <div className="w-24 shrink-0">
-                    <span className="text-xs font-bold text-(--color-text-primary)">
+                    <div className="font-mono text-xs font-bold text-(--color-text-primary) tabular-nums">
                       {item.startTime}
-                    </span>
-                    <span className="text-3xs text-(--color-text-muted)"> - {item.endTime}</span>
-                    <div className="mt-0.5">
-                      <span className="inline-block rounded bg-(--color-surface-2) px-1.5 py-0.5 text-3xs font-semibold text-(--color-text-secondary)">
-                        {item.format}
+                      <span className="text-3xs font-normal text-(--color-text-muted)">
+                        {" "}
+                        → {item.endTime}
                       </span>
                     </div>
+                    <span className="mt-1 inline-block rounded border border-(--color-border) bg-(--color-surface-2) px-1.5 py-0.2 font-mono text-3xs font-semibold text-(--color-text-secondary)">
+                      {item.format}
+                    </span>
                   </div>
 
-                  <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2">
                     <AdminPoster
                       src={item.posterUrl}
                       alt={item.movieTitle}
-                      className="h-10 aspect-[3/2]"
+                      className="h-10 w-7 shrink-0 rounded object-cover shadow-sm"
                     />
                     <div className="min-w-0">
                       <h3 className="truncate text-xs font-bold text-(--color-text-primary)">
                         {item.movieTitle}
                       </h3>
                       <p className="truncate text-3xs text-(--color-text-muted)">
-                        {item.cinemaName} ·{" "}
-                        {getRoomDisplayName(
-                          { name: item.roomName, nameVi: item.roomNameVi },
-                          locale,
-                        )}
+                        <span className="font-semibold text-(--color-text-secondary)">
+                          {getRoomDisplayName(
+                            { name: item.roomName, nameVi: item.roomNameVi },
+                            locale,
+                          )}
+                        </span>{" "}
+                        · {item.cinemaName}
                       </p>
                     </div>
                   </div>
 
-                  <div className="w-28 shrink-0 text-right">
-                    <p className="text-xs font-semibold text-(--color-text-primary)">
+                  <div className="w-32 shrink-0 text-right">
+                    <div className="font-mono text-xs font-semibold text-(--color-text-primary) tabular-nums">
                       {item.bookedSeats} / {item.totalSeats}{" "}
                       <span className="text-3xs text-(--color-text-muted)">
                         {translate("admin.dashboard.seats_suffix")}
                       </span>
-                    </p>
+                    </div>
                     <div className="mt-1 flex items-center justify-end gap-1.5">
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-(--color-surface-2)">
+                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-(--color-surface-2)">
                         <div
-                          className="h-full rounded-full bg-(--color-gold)"
+                          className={`h-full rounded-full transition-all ${
+                            fillPercent >= 90
+                              ? "bg-rose-500"
+                              : fillPercent >= 70
+                                ? "bg-amber-500"
+                                : "bg-(--color-gold)"
+                          }`}
                           style={{ width: `${fillPercent}%` }}
                         />
                       </div>
-                      <span className="text-3xs text-(--color-text-muted)">{fillPercent}%</span>
+                      <span className="font-mono text-3xs font-semibold tabular-nums text-(--color-text-muted)">
+                        {fillPercent}%
+                      </span>
                     </div>
-                    <p className="mt-0.5 text-3xs text-(--color-text-muted)">
-                      {translate("admin.dashboard.checkin_progress")}: {item.checkedInSeats}/
-                      {item.bookedSeats}
-                    </p>
                   </div>
 
                   <div className="w-24 shrink-0 text-right">
                     <span
-                      className={`inline-block rounded-md border px-2 py-0.5 text-3xs font-semibold ${statusBadge.className}`}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-3xs font-semibold ${statusBadge.className}`}
                     >
-                      {statusBadge.label}
+                      {statusBadge.hasPulse && (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
+                      )}
+                      <span>{statusBadge.label}</span>
                     </span>
                   </div>
                 </div>

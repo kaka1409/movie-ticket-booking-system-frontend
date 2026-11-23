@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import AdminPageHeader from "@/app/(admin)/admin/components/shared/AdminPageHeader";
+import AdminLiveBadge from "@/app/(admin)/admin/components/shared/AdminLiveBadge";
 import {
   ActionQueueSkeleton,
   KpiSectionSkeleton,
@@ -23,9 +24,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * PrimeSeat Admin Console Dashboard landing.
+ * PrimeSeat Cinema Operations Cockpit Dashboard.
  * Each widget streams behind its own Suspense boundary so a slow aggregate
- * never blanks the rest of the console.
+ * never blanks the rest of the operational console.
  */
 export default function AdminDashboardPage() {
   return (
@@ -34,6 +35,7 @@ export default function AdminDashboardPage() {
         eyebrowKey="admin.nav.overview"
         titleKey="admin.dashboard.title"
         descriptionKey="admin.dashboard.description"
+        actions={<AdminLiveBadge />}
       />
 
       <Suspense fallback={<ActionQueueSkeleton />}>
