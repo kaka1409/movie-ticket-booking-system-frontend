@@ -19,15 +19,7 @@ export interface MovieFormState {
   trailerUrl: string;
   synopsis: string;
   synopsisVi: string;
-  featuredLabel: string;
-  featuredLabelVi: string;
-  featuredDescription: string;
-  featuredDescriptionVi: string;
-  featuredFrom: string;
-  featuredTo: string;
-  featuredOrder: string;
   genreIds: string[];
-  isFeatured: boolean;
 }
 
 const EMPTY_FORM: MovieFormState = {
@@ -43,15 +35,7 @@ const EMPTY_FORM: MovieFormState = {
   trailerUrl: "",
   synopsis: "",
   synopsisVi: "",
-  featuredLabel: "",
-  featuredLabelVi: "",
-  featuredDescription: "",
-  featuredDescriptionVi: "",
-  featuredFrom: "",
-  featuredTo: "",
-  featuredOrder: "",
   genreIds: [],
-  isFeatured: false,
 };
 
 function toFormState(movie: AdminMovie | null): MovieFormState {
@@ -70,15 +54,7 @@ function toFormState(movie: AdminMovie | null): MovieFormState {
     trailerUrl: movie.trailerUrl ?? "",
     synopsis: movie.synopsis ?? "",
     synopsisVi: movie.synopsisVi ?? "",
-    featuredLabel: movie.featuredLabel ?? "",
-    featuredLabelVi: movie.featuredLabelVi ?? "",
-    featuredDescription: movie.featuredDescription ?? "",
-    featuredDescriptionVi: movie.featuredDescriptionVi ?? "",
-    featuredFrom: movie.featuredFrom ?? "",
-    featuredTo: movie.featuredTo ?? "",
-    featuredOrder: movie.featuredOrder === undefined ? "" : String(movie.featuredOrder),
     genreIds: movie.genres.map((genre) => genre.id),
-    isFeatured: movie.isFeatured,
   };
 }
 
@@ -122,31 +98,15 @@ export function useMovieForm({
       if (form.releaseDate !== "") payload.releaseDate = form.releaseDate;
       if (form.synopsis !== "") payload.synopsis = form.synopsis;
       if (form.synopsisVi !== "") payload.synopsisVi = form.synopsisVi;
-      if (form.featuredOrder !== "") payload.featuredOrder = Number(form.featuredOrder);
 
       if (isEditing) {
-        payload.isFeatured = form.isFeatured;
         payload.ageRatingId = form.ageRatingId || null;
         payload.posterUrl = form.posterUrl || null;
         payload.trailerUrl = form.trailerUrl || null;
-        payload.featuredLabel = form.featuredLabel || null;
-        payload.featuredLabelVi = form.featuredLabelVi || null;
-        payload.featuredDescription = form.featuredDescription || null;
-        payload.featuredDescriptionVi = form.featuredDescriptionVi || null;
-        payload.featuredFrom = form.featuredFrom || null;
-        payload.featuredTo = form.featuredTo || null;
       } else {
         if (form.ageRatingId !== "") payload.ageRatingId = form.ageRatingId;
         if (form.posterUrl !== "") payload.posterUrl = form.posterUrl;
         if (form.trailerUrl !== "") payload.trailerUrl = form.trailerUrl;
-        if (form.featuredLabel !== "") payload.featuredLabel = form.featuredLabel;
-        if (form.featuredLabelVi !== "") payload.featuredLabelVi = form.featuredLabelVi;
-        if (form.featuredDescription !== "") payload.featuredDescription = form.featuredDescription;
-        if (form.featuredDescriptionVi !== "") {
-          payload.featuredDescriptionVi = form.featuredDescriptionVi;
-        }
-        if (form.featuredFrom !== "") payload.featuredFrom = form.featuredFrom;
-        if (form.featuredTo !== "") payload.featuredTo = form.featuredTo;
       }
 
       return entity

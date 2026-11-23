@@ -13,12 +13,8 @@ import AdminPagination from "@/app/(admin)/admin/components/shared/AdminPaginati
 import AdminTable, {
   type AdminTableColumn,
 } from "@/app/(admin)/admin/components/shared/AdminTable";
-import { resolveAdminError } from "@/features/admin/utils/errorMessages";
 import { formatCalendarDate } from "@/libs/date";
-import {
-  deleteMovieAction,
-  toggleMovieFeaturedAction,
-} from "@/features/admin/actions/movies.action";
+import { deleteMovieAction } from "@/features/admin/actions/movies.action";
 import type {
   AdminCatalogEntry,
   AdminMovie,
@@ -27,6 +23,7 @@ import type {
   AdminPaginationMeta,
 } from "@/features/admin/types";
 import MovieCastDialog from "./MovieCastDialog";
+import MovieFeaturedDialog from "./MovieFeaturedDialog";
 import MovieFiltersCard from "./MovieFiltersCard";
 import MovieFormDialog from "./MovieFormDialog";
 import MovieInlineEdit from "./MovieInlineEdit";
@@ -115,10 +112,10 @@ export default function MoviesManager({
   const { notify } = useToast();
   const router = useRouter();
   const [isNavigating, startNavigation] = useTransition();
-  const [isMutating, startMutation] = useTransition();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [castTarget, setCastTarget] = useState<AdminMovie | null>(null);
+  const [featuredTarget, setFeaturedTarget] = useState<AdminMovie | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminMovie | null>(null);
 
   /** Filters as committed in the URL — tab links and pagination build on these. */
@@ -288,27 +285,9 @@ export default function MoviesManager({
           <AdminButton
             size="icon"
             variant="ghost"
-            icon={movie.isFeatured ? StarOff : Star}
-            label={translate(
-              movie.isFeatured ? "admin.movies.featured_disable" : "admin.movies.featured_enable",
-            )}
-            disabled={isMutating}
-            onClick={() => {
-              if (!token) return;
-              startMutation(async () => {
-                const result = await toggleMovieFeaturedAction(
-                  token,
-                  movie.slug,
-                  !movie.isFeatured,
-                );
-                if (!result.success) {
-                  notify(resolveAdminError(result, translate), { variant: "error" });
-                  return;
-                }
-                notify(translate("admin.common.saved"), { variant: "success" });
-                router.refresh();
-              });
-            }}
+            icon={movie.isFeatured ? Star : StarOff}
+            label={translate("admin.movies.featured_open")}
+            onClick={() => setFeaturedTarget(movie)}
           />
           <AdminButton
             size="icon"
@@ -394,6 +373,12 @@ export default function MoviesManager({
         isOpen={castTarget !== null}
         movie={castTarget}
         onClose={() => setCastTarget(null)}
+      />
+
+      <MovieFeaturedDialog
+        isOpen={featuredTarget !== null}
+        movie={featuredTarget}
+        onClose={() => setFeaturedTarget(null)}
       />
 
       <AdminDeleteDialog

@@ -34,9 +34,6 @@ export function createMovieSchema(translate: Translate, isEditing: boolean) {
     language: z.string().trim().max(50, translate("admin.movies.too_long")),
     duration: optionalInteger(1, 600, translate("admin.movies.duration_invalid")),
     releaseDate: optionalDate(translate("admin.movies.date_invalid")),
-    featuredFrom: optionalDate(translate("admin.movies.date_invalid")),
-    featuredTo: optionalDate(translate("admin.movies.date_invalid")),
-    featuredOrder: optionalInteger(0, 999, translate("admin.common.number_required")),
     ageRatingId: z.string().optional(),
     posterUrl: z.string().trim().max(1024, translate("admin.movies.too_long")),
     trailerUrl: z
@@ -49,13 +46,27 @@ export function createMovieSchema(translate: Translate, isEditing: boolean) {
       ),
     synopsis: z.string().trim().max(4000, translate("admin.movies.too_long")),
     synopsisVi: z.string().trim().max(4000, translate("admin.movies.too_long")),
-    featuredLabel: z.string().trim().max(120, translate("admin.movies.too_long")),
-    featuredLabelVi: z.string().trim().max(120, translate("admin.movies.too_long")),
-    featuredDescription: z.string().trim().max(600, translate("admin.movies.too_long")),
-    featuredDescriptionVi: z.string().trim().max(600, translate("admin.movies.too_long")),
     genreIds: z.array(z.string().uuid()).max(20, translate("admin.movies.too_many_genres")),
-    isFeatured: z.boolean(),
   });
 }
 
 export type AdminMovieFormValues = z.infer<ReturnType<typeof createMovieSchema>>;
+
+/**
+ * Featured-block editor — the row dialog owns these fields, so they are
+ * validated apart from the movie form that no longer carries them.
+ */
+export function createMovieFeaturedSchema(translate: Translate) {
+  return z.object({
+    isFeatured: z.boolean(),
+    featuredLabel: z.string().trim().max(120, translate("admin.movies.too_long")),
+    featuredLabelVi: z.string().trim().max(120, translate("admin.movies.too_long")),
+    featuredDescription: z.string().trim().max(600, translate("admin.movies.too_long")),
+    featuredDescriptionVi: z.string().trim().max(600, translate("admin.movies.too_long")),
+    featuredFrom: optionalDate(translate("admin.movies.date_invalid")),
+    featuredTo: optionalDate(translate("admin.movies.date_invalid")),
+    featuredOrder: optionalInteger(0, 999, translate("admin.common.number_required")),
+  });
+}
+
+export type AdminMovieFeaturedFormValues = z.infer<ReturnType<typeof createMovieFeaturedSchema>>;

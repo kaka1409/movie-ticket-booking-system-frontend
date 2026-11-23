@@ -4,12 +4,11 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import Chip from "@/components/ui/Chip";
-import AdminFormField, {
-  AdminCheckbox,
-} from "@/app/(admin)/admin/components/shared/AdminFormField";
+import AdminFormField from "@/app/(admin)/admin/components/shared/AdminFormField";
 import { ADMIN_INPUT_CLASS, ADMIN_LABEL_CLASS } from "@/features/admin/constants";
 import type { AdminCatalogEntry, AdminMovieStatus } from "@/features/admin/types";
 import type { MovieFormState } from "./useMovieForm";
+import { PosterPreview, TrailerPreview } from "./MovieMediaPreviews";
 
 const STATUS_OPTIONS: Array<{ value: AdminMovieStatus; labelKey: string }> = [
   { value: "now_showing", labelKey: "admin.movies.status_now_showing" },
@@ -194,25 +193,29 @@ export default function MovieFormFields({
           />
         </AdminFormField>
 
-        <AdminFormField labelKey="admin.movies.poster_url" error={fieldErrors.posterUrl}>
-          <input
-            type="url"
-            name="posterUrl"
-            value={values.posterUrl}
-            onChange={(event) => updateField("posterUrl", event.target.value)}
-            className={ADMIN_INPUT_CLASS}
-          />
-        </AdminFormField>
-        <AdminFormField labelKey="admin.movies.trailer_url" error={fieldErrors.trailerUrl}>
-          <input
-            type="url"
-            name="trailerUrl"
-            value={values.trailerUrl}
-            onChange={(event) => updateField("trailerUrl", event.target.value)}
-            className={ADMIN_INPUT_CLASS}
-            placeholder="https://www.youtube.com/watch?v=..."
-          />
-        </AdminFormField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <AdminFormField labelKey="admin.movies.poster_url" error={fieldErrors.posterUrl}>
+            <input
+              type="url"
+              name="posterUrl"
+              value={values.posterUrl}
+              onChange={(event) => updateField("posterUrl", event.target.value)}
+              className={ADMIN_INPUT_CLASS}
+            />
+            <PosterPreview url={values.posterUrl} />
+          </AdminFormField>
+          <AdminFormField labelKey="admin.movies.trailer_url" error={fieldErrors.trailerUrl}>
+            <input
+              type="url"
+              name="trailerUrl"
+              value={values.trailerUrl}
+              onChange={(event) => updateField("trailerUrl", event.target.value)}
+              className={ADMIN_INPUT_CLASS}
+              placeholder="https://www.youtube.com/watch?v=..."
+            />
+            <TrailerPreview url={values.trailerUrl} />
+          </AdminFormField>
+        </div>
       </FormSection>
 
       <FormSection titleKey="admin.movies.section_listing">
@@ -234,108 +237,7 @@ export default function MovieFormFields({
             })}
           </div>
         </div>
-
-        {isEditing && (
-          <AdminCheckbox
-            labelKey="admin.movies.featured"
-            hintKey="admin.movies.featured_hint"
-            checked={values.isFeatured}
-            onChange={(checked) => updateField("isFeatured", checked)}
-          />
-        )}
       </FormSection>
-
-      {isEditing && (
-        <FormSection titleKey="admin.movies.section_featured">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <AdminFormField
-              labelKey="admin.movies.featured_label"
-              error={fieldErrors.featuredLabel}
-            >
-              <input
-                type="text"
-                name="featuredLabel"
-                value={values.featuredLabel}
-                onChange={(event) => updateField("featuredLabel", event.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
-            </AdminFormField>
-
-            <AdminFormField
-              labelKey="admin.movies.featured_label_vi"
-              error={fieldErrors.featuredLabelVi}
-            >
-              <input
-                type="text"
-                name="featuredLabelVi"
-                value={values.featuredLabelVi}
-                onChange={(event) => updateField("featuredLabelVi", event.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
-            </AdminFormField>
-
-            <AdminFormField
-              labelKey="admin.movies.featured_description"
-              error={fieldErrors.featuredDescription}
-            >
-              <input
-                type="text"
-                name="featuredDescription"
-                value={values.featuredDescription}
-                onChange={(event) => updateField("featuredDescription", event.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
-            </AdminFormField>
-
-            <AdminFormField
-              labelKey="admin.movies.featured_description_vi"
-              error={fieldErrors.featuredDescriptionVi}
-            >
-              <input
-                type="text"
-                name="featuredDescriptionVi"
-                value={values.featuredDescriptionVi}
-                onChange={(event) => updateField("featuredDescriptionVi", event.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
-            </AdminFormField>
-
-            <AdminFormField labelKey="admin.movies.featured_from" error={fieldErrors.featuredFrom}>
-              <input
-                type="date"
-                name="featuredFrom"
-                value={values.featuredFrom}
-                onChange={(event) => updateField("featuredFrom", event.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
-            </AdminFormField>
-
-            <AdminFormField labelKey="admin.movies.featured_to" error={fieldErrors.featuredTo}>
-              <input
-                type="date"
-                name="featuredTo"
-                value={values.featuredTo}
-                onChange={(event) => updateField("featuredTo", event.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
-            </AdminFormField>
-
-            <AdminFormField
-              labelKey="admin.movies.featured_order"
-              error={fieldErrors.featuredOrder}
-            >
-              <input
-                type="number"
-                name="featuredOrder"
-                min={0}
-                value={values.featuredOrder}
-                onChange={(event) => updateField("featuredOrder", event.target.value)}
-                className={ADMIN_INPUT_CLASS}
-              />
-            </AdminFormField>
-          </div>
-        </FormSection>
-      )}
     </>
   );
 }
