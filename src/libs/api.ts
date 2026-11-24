@@ -5,6 +5,7 @@ import {
   refreshAccessToken,
   toErrorResponse,
   type ApiResponse,
+  type SuccessResponse,
 } from "@/libs/api-contract";
 
 /**
@@ -33,12 +34,30 @@ const backendUrl =
     ? `${BACKEND_URL ?? "http://localhost:8080"}${API_PREFIX}`
     : API_PREFIX;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isSuccessEnvelope<T, M extends object>(value: unknown): value is SuccessResponse<T, M> {
+  if (!isRecord(value) || !("data" in value)) return false;
+  return !("meta" in value) || (isRecord(value.meta) && value.meta !== null);
+}
+
+function invalidResponseError(status: number, requestId?: string): ApiRequestError {
+  const error = new Error("Invalid API success response envelope") as ApiRequestError;
+  error.status = status;
+  error.body = null;
+  error.code = "INVALID_RESPONSE";
+  error.requestId = requestId;
+  return error;
+}
+
 /**
  * Await a query and express a rejection as `{ error }`. Streamed sections await
  * their feed inside a Suspense boundary, where a throw would unwind the whole
  * boundary into the error page — they render the failure in place instead.
  */
-export async function settleApiResponse<T, M = Record<string, unknown>>(
+export async function settleApiResponse<T, M extends object = Record<string, unknown>>(
   request: Promise<ApiResponse<T, M>>,
 ): Promise<ApiResponse<T, M>> {
   try {
@@ -52,7 +71,7 @@ export async function settleApiResponse<T, M = Record<string, unknown>>(
  * Normalize a `Promise.allSettled` slot into an `ApiResponse`, turning a
  * rejection into `{ error: { status: 0, code: "UNKNOWN_ERROR" } }`.
  */
-export function toApiResponse<T, M = Record<string, unknown>>(
+export function toApiResponse<T, M extends object = Record<string, unknown>>(
   result: PromiseSettledResult<ApiResponse<T, M>>,
 ): ApiResponse<T, M> {
   if (result.status === "fulfilled") return result.value;
@@ -70,7 +89,7 @@ export function toApiResponse<T, M = Record<string, unknown>>(
  * - Pass the incoming cookies via the `cookie` arg — `credentials: "include"`
  *   only forwards cookies in the browser.
  */
-async function fetchApiOnce<T, M = Record<string, unknown>>(
+async function fetchApiOnce<T, M extends object = Record<string, unknown>>(
   path: string,
   options: RequestInit | undefined,
   token: string | undefined,
@@ -107,7 +126,13 @@ async function fetchApiOnce<T, M = Record<string, unknown>>(
       typeof window !== "undefined" &&
       hasAccessTokenRefresher();
     if (response.status === 401 && !mayRetry) notifyUnauthorized(path);
-    return { error: parseApiError(response.status, body) };
+    return {
+      error: parseApiError(
+        response.status,
+        body,
+        response.headers.get("X-Request-Id") ?? undefined,
+      ),
+    };
   }
 
   let body: unknown;
@@ -123,19 +148,26 @@ async function fetchApiOnce<T, M = Record<string, unknown>>(
         status: response.status,
         code: "INVALID_RESPONSE",
         message: "Invalid response body",
+        requestId: response.headers.get("X-Request-Id") ?? undefined,
       },
     };
   }
 
-  if (typeof body === "object" && "data" in body) {
-    const envelope = body as { data: T; meta?: M };
-    return { data: envelope.data, meta: envelope.meta };
+  if (!isSuccessEnvelope<T, M>(body)) {
+    return {
+      error: {
+        status: response.status,
+        code: "INVALID_RESPONSE",
+        message: "Backend returned an invalid success response envelope",
+        requestId: response.headers.get("X-Request-Id") ?? undefined,
+      },
+    };
   }
 
-  return { data: body as T };
+  return { data: body.data, meta: body.meta };
 }
 
-export async function apiFetch<T, M = Record<string, unknown>>(
+export async function apiFetch<T, M extends object = Record<string, unknown>>(
   path: string,
   options?: RequestInit,
   token?: string,
@@ -154,7 +186,12 @@ export async function apiFetch<T, M = Record<string, unknown>>(
 }
 
 /** Error shape thrown by {@link requestOrThrow} — `status`/`code`/`body` ride on the Error. */
-type ApiRequestError = Error & { status: number; body: unknown; code: string };
+type ApiRequestError = Error & {
+  status: number;
+  body: unknown;
+  code: string;
+  requestId?: string;
+};
 
 function toNetworkError(cause: unknown): ApiRequestError {
   const error = new Error("Network error") as ApiRequestError;
@@ -165,13 +202,19 @@ function toNetworkError(cause: unknown): ApiRequestError {
   return error;
 }
 
-function toHttpError(path: string, status: number, body: unknown): ApiRequestError {
+function toHttpError(
+  path: string,
+  status: number,
+  body: unknown,
+  requestId?: string,
+): ApiRequestError {
   if (status === 401) notifyUnauthorized(path);
-  const apiError = parseApiError(status, body);
+  const apiError = parseApiError(status, body, requestId);
   const error = new Error(apiError.message) as ApiRequestError;
   error.status = apiError.status;
   error.body = body;
   error.code = apiError.code;
+  error.requestId = apiError.requestId;
   return error;
 }
 
@@ -202,7 +245,12 @@ async function requestOrThrow(
 
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw toHttpError(path, response.status, body);
+    throw toHttpError(
+      path,
+      response.status,
+      body,
+      response.headers.get("X-Request-Id") ?? undefined,
+    );
   }
 
   return response;
@@ -250,21 +298,40 @@ export async function apiMutation<T>(
     cookie,
   );
 
-  // A 204/empty body is a valid success for DELETE — `json()` would throw a
-  // raw SyntaxError instead of letting the caller see the empty payload.
-  return raw ? response : response.json().catch(() => null);
+  // A 204 is the only successful no-envelope response. Every JSON success,
+  // including auth responses returned as raw Response objects, must obey the
+  // backend's { data, meta? } contract.
+  if (response.status === 204) return raw ? response : (null as T);
+
+  const requestId = response.headers.get("X-Request-Id") ?? undefined;
+  if (raw) {
+    const body: unknown = await response
+      .clone()
+      .json()
+      .catch(() => null);
+    if (!isSuccessEnvelope<unknown, Record<string, unknown>>(body)) {
+      throw invalidResponseError(response.status, requestId);
+    }
+    return response;
+  }
+
+  const body: unknown = await response.json().catch(() => null);
+  if (!isSuccessEnvelope<unknown, Record<string, unknown>>(body)) {
+    throw invalidResponseError(response.status, requestId);
+  }
+  return body as T;
 }
 
 /**
  * POST a multipart/form-data body (file upload). Never sets `Content-Type` — the
  * browser must attach the multipart boundary itself.
  */
-export async function apiUpload<T>(
+export async function apiUpload<T, M extends object = Record<string, unknown>>(
   path: string,
   formData: FormData,
   token?: string,
   cookie?: string,
-): Promise<T> {
+): Promise<SuccessResponse<T, M>> {
   const response = await requestOrThrow(
     path,
     { method: "POST", body: formData, credentials: "include" },
@@ -272,12 +339,9 @@ export async function apiUpload<T>(
     cookie,
   );
 
-  const body = await response.json().catch(() => null);
-  if (body === null || body === undefined) {
-    throw new Error("Invalid response body");
+  const body: unknown = await response.json().catch(() => null);
+  if (!isSuccessEnvelope<T, M>(body)) {
+    throw invalidResponseError(response.status, response.headers.get("X-Request-Id") ?? undefined);
   }
-  if (typeof body === "object" && "data" in body) {
-    return (body as { data: T }).data;
-  }
-  return body as T;
+  return { data: body.data, meta: body.meta };
 }

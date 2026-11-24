@@ -26,7 +26,7 @@ import QuickBookingShell from "./components/shared/QuickBookingShell";
 
 type HomeSectionProps = { locale: "en" | "vn" };
 
-function toSectionData<T, M>(
+function toSectionData<T, M extends object>(
   result: ApiResponse<T[], M>,
 ): {
   data: T[];

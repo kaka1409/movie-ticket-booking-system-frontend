@@ -28,7 +28,7 @@ export async function uploadAvatarAction(token: string, file: File): Promise<Pro
     const formData = new FormData();
     formData.append("file", file);
     const response = await apiUpload<User>("/user/avatar", formData, token);
-    return { success: true, data: response };
+    return { success: true, data: response.data };
   } catch (error: unknown) {
     return toActionFailure(error);
   }

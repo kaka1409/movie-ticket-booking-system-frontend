@@ -46,6 +46,6 @@ export async function hasSession(): Promise<boolean> {
  * never `redirect()`: a child-segment redirect would win over the parent
  * layout's prompt and yank the URL.
  */
-export function isUnauthorizedResult<T, M>(result: ApiResponse<T, M>): boolean {
+export function isUnauthorizedResult<T, M extends object>(result: ApiResponse<T, M>): boolean {
   return "error" in result && result.error.status === 401;
 }

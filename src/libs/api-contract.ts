@@ -57,7 +57,7 @@ export function refreshAccessToken(): Promise<string | null> {
   return refreshInFlight;
 }
 
-export type SuccessResponse<T, M = Record<string, unknown>> = {
+export type SuccessResponse<T, M extends object = Record<string, unknown>> = {
   data: T;
   meta?: M;
 };
@@ -79,6 +79,8 @@ export type ErrorResponse = {
     code: string;
     message: string;
     details?: { code: string; message: string; field?: string; detail?: string }[];
+    /** Correlates this client-visible failure with backend logs. */
+    requestId?: string;
   };
 };
 
@@ -95,7 +97,8 @@ export function fieldErrorsFromDetails(
  * Discriminated result of every query: `{ data, meta? }` on success or
  * `{ error }` on failure. Narrow with `"error" in result`.
  */
-export type ApiResponse<T, M = Record<string, unknown>> = SuccessResponse<T, M> | ErrorResponse;
+export type ApiResponse<T, M extends object = Record<string, unknown>> =
+  SuccessResponse<T, M> | ErrorResponse;
 
 export type ActionFailure = {
   success: false;
@@ -103,6 +106,7 @@ export type ActionFailure = {
   status?: number;
   code?: string;
   details?: ErrorResponse["error"]["details"];
+  requestId?: string;
 };
 
 /** Preserve the normalized API error fields when converting a thrown mutation into an action result. */
@@ -112,6 +116,7 @@ export function toActionFailure(reason: unknown): ActionFailure {
         status?: number;
         code?: string;
         body?: { error?: { details?: ErrorResponse["error"]["details"] } };
+        requestId?: string;
       })
     | null;
   return {
@@ -120,6 +125,7 @@ export function toActionFailure(reason: unknown): ActionFailure {
     status: error?.status,
     code: error?.code,
     details: error?.body?.error?.details,
+    requestId: error?.requestId,
   };
 }
 
@@ -130,10 +136,15 @@ export function actionFailureFromApiError(error: ErrorResponse["error"]): Action
     status: error.status,
     code: error.code,
     details: error.details,
+    requestId: error.requestId,
   };
 }
 
-export function parseApiError(status: number, body: unknown): ErrorResponse["error"] {
+export function parseApiError(
+  status: number,
+  body: unknown,
+  requestId?: string,
+): ErrorResponse["error"] {
   const error = (
     body as {
       error?: {
@@ -154,6 +165,7 @@ export function parseApiError(status: number, body: unknown): ErrorResponse["err
           : "UNKNOWN_ERROR",
     message: typeof error?.message === "string" ? error.message : `API error: ${status}`,
     details: Array.isArray(error?.details) ? error.details : undefined,
+    requestId,
   };
 }
 
@@ -164,12 +176,17 @@ export function parseApiError(status: number, body: unknown): ErrorResponse["err
  */
 export function toErrorResponse(reason: unknown): ErrorResponse {
   const message = reason instanceof Error ? reason.message : String(reason);
-  const failure = reason as { status?: number; code?: string } | null;
+  const failure = reason as {
+    status?: number;
+    code?: string;
+    requestId?: string;
+  } | null;
   return {
     error: {
       status: failure?.status ?? 0,
       code: failure?.code ?? "UNKNOWN_ERROR",
       message,
+      requestId: failure?.requestId,
     },
   };
 }
