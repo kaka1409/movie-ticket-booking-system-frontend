@@ -1,5 +1,32 @@
 # Per-page implementation detail
 
+## Contents
+
+- [Auth Pages (Login & Register)](#auth-pages-login--register)
+- [Protected Route Guards](#protected-route-guards)
+- [Home Page (streamed)](#home-page-streamed)
+- [Ticket Detail Page](#ticket-detail-page)
+- [Ticket Transfer](#ticket-transfer)
+- [Ticket Modify](#ticket-modify)
+- [Ticket Cancel & Refund](#ticket-cancel--refund)
+- [Profile Page](#profile-page)
+- [Change Password Page](#change-password-page)
+- [Edit Profile Page](#edit-profile-page)
+- [Reviews & Rating Page](#reviews--rating-page)
+- [Wishlist Page](#wishlist-page)
+- [Notifications](#notifications)
+- [Cinema & Showtime Page](#cinema--showtime-page)
+- [Seat Selection Page](#seat-selection-page)
+- [Snack Page](#snack-page)
+- [Credentials Page](#credentials-page)
+- [Payment Page](#payment-page)
+- [Payment QR Page](#payment-qr-page)
+- [Success & Fail Pages](#success--fail-pages)
+- [Movie Detail Page](#movie-detail-page)
+- [Shared Booking Components](#shared-booking-components)
+- [Movies Page Deep Linking](#movies-page-deep-linking)
+- [Error & 404 Pages](#error--404-pages)
+
 ## Auth Pages (Login & Register)
 
 Three routes under `(auth)/` — login, register and a prepared `forgot-password` placeholder. Every page renders **both** device trees, so the form logic lives once in `features/auth/hooks/` and the four skins (login/register × mobile/desktop) are presentation only.

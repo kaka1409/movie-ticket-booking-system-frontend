@@ -114,6 +114,15 @@ The backend exposes its whole admin surface under `/api/v1/admin/*` (BE `AGENTS.
 - `useReviewVotes` paints optimistically, then overwrites with the server's recomputed counts (the server derives them from the rows) and rolls the row back with a toast on failure. A vote deliberately does **not** invalidate the `reviews` tag — that would refetch the list under the caller.
 - `sort=helpful` ranks by upvotes; the label comes from `GET /reviews/filters`, so the sort bar is data-driven like the other filters.
 
+## Boundaries
+
+- **Always:** fetch on the server (or the documented client exceptions); keep EN/VN locale parity when adding keys; mirror `loading.tsx` to the in-page skeleton; run `pnpm format` + `pnpm lint` + `pnpm typecheck` before handover.
+- **Ask first:** adding a dependency, changing wire types in `features/*/types.ts` (the backend contract mirrors them), restructuring route groups or the layout chain, deleting files you did not just create.
+- **Never:** commit (the agent never commits); run `pnpm build` while `pnpm dev` is running; read `process.env` in app code; merge the duplicated light-theme blocks in `admin-theme.css`; reuse `--color-info` for a new meaning (it is the toast green — status blues use `--color-sky`); shadow browser globals; leave commented-out dead code.
+
+## Reference
+
+- Index of this folder, with a one-line "read when" per file: `docs/README.md`
 - Route groups, layouts, shared components, hooks: `docs/architecture.md`
 - Per-page implementation detail: `docs/pages.md`
 - State management (booking reducer, tickets pager, wishlist, toast): `docs/state.md`
