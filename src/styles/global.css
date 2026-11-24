@@ -62,6 +62,14 @@
   --color-error: #d32f2f;
   --color-error-text: #5f1a1a;
 
+  /* Semantic status inks (dark-theme values; the admin light theme re-points
+     them in `styles/admin-theme.css`). Opacity modifiers tint via color-mix. */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-warning-solid: #b45309;
+  --color-danger: #fb7185;
+  --color-sky: #38bdf8;
+
   /* Typography `--font-inter` comes from `next/font` (Inter, self-hosted);
      the generic stack keeps a sane fallback if the variable is missing. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

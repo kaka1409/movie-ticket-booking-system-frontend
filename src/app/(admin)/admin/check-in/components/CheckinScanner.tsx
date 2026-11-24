@@ -89,7 +89,7 @@ export default function CheckinScanner() {
         </div>
 
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-(--color-danger)/40 bg-(--color-danger)/10 px-3 py-2 text-sm text-(--color-danger)">
             <AlertCircle size={16} />
             <span>{error}</span>
           </div>

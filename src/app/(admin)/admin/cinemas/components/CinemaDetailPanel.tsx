@@ -219,7 +219,7 @@ export default function CinemaDetailPanel({
         </div>
 
         {submitError && (
-          <p role="alert" className="mt-2 text-[11px] font-semibold text-red-500">
+          <p role="alert" className="mt-2 text-[11px] font-semibold text-(--color-danger)">
             {submitError}
           </p>
         )}

@@ -21,7 +21,7 @@ export default function AdminDataError({ error }: { error: { status: number; mes
 
   return (
     <div className={`${ADMIN_CARD_CLASS} flex flex-col items-center gap-3 px-4 py-12 text-center`}>
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-red-500/10 text-red-500">
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-(--color-danger)/10 text-(--color-danger)">
         <AlertTriangle size={20} aria-hidden />
       </span>
 

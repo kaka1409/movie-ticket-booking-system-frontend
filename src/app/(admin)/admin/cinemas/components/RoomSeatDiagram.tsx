@@ -194,7 +194,7 @@ export default function RoomSeatDiagram({
           ))}
         </div>
       ) : loadError ? (
-        <p className="px-4 py-8 text-center text-[11px] text-red-400">{loadError}</p>
+        <p className="px-4 py-8 text-center text-[11px] text-(--color-danger)">{loadError}</p>
       ) : !hasLayout ? (
         <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
           <p className="text-[11px] text-(--color-text-muted)">

@@ -30,7 +30,7 @@ export default function AdminFormField({
     <label className={`flex flex-col gap-1.5 ${error ? "admin-field-invalid" : ""} ${className}`}>
       <span className={ADMIN_LABEL_CLASS}>
         {translate(labelKey)}
-        {required && <span className="ml-0.5 text-red-500">*</span>}
+        {required && <span className="ml-0.5 text-(--color-danger)">*</span>}
         {!required && (
           <span className="ml-1.5 text-[11px] font-normal text-(--color-text-muted)">
             ({translate("admin.common.optional")})
@@ -44,7 +44,7 @@ export default function AdminFormField({
         </span>
       )}
       {error && (
-        <span role="alert" className="text-[11px] font-semibold text-red-500">
+        <span role="alert" className="text-[11px] font-semibold text-(--color-danger)">
           {error}
         </span>
       )}

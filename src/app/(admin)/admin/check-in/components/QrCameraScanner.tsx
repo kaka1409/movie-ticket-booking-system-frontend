@@ -124,7 +124,7 @@ export default function QrCameraScanner({ onScan, disabled }: QrCameraScannerPro
         )}
       </div>
 
-      {error && <p className="mt-2 text-2xs text-red-400">{error}</p>}
+      {error && <p className="mt-2 text-2xs text-(--color-danger)">{error}</p>}
     </div>
   );
 }

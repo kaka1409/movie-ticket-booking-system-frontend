@@ -21,7 +21,12 @@ import {
 import { formatVND, toUserFacingError } from "@/libs/utils";
 import type { AdminSeatType } from "@/features/admin/types";
 
-/** Public seat-map colours so the console previews what customers see. */
+/**
+ * Public seat-map colours so the console previews what customers see.
+ * Deliberately raw Tailwind steps, not status tokens: the storefront seat grid
+ * (`SeatCell`, `SeatLegend`) and `features/admin/utils/seat-kind` ship these
+ * exact classes, so a token here would preview a colour nobody else renders.
+ */
 function seatTypeColorClass(name: string): string {
   const key = name.toLowerCase();
   if (key === "vip") return "bg-amber-700";
@@ -110,7 +115,7 @@ export default function SeatTypesManager({
             {translate("admin.common.loading")}
           </p>
         ) : loadError ? (
-          <p className="text-[12px] text-red-400">{loadError}</p>
+          <p className="text-[12px] text-(--color-danger)">{loadError}</p>
         ) : (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">

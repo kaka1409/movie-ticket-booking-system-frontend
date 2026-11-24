@@ -144,8 +144,8 @@ export default function ReviewsManager({
       className: "w-24",
       cell: (r) => (
         <span className="text-[11px] tabular-nums">
-          <span className="text-emerald-400">▲{r.upvoteCount}</span>{" "}
-          <span className="text-rose-400">▼{r.downvoteCount}</span>
+          <span className="text-(--color-success)">▲{r.upvoteCount}</span>{" "}
+          <span className="text-(--color-danger)">▼{r.downvoteCount}</span>
         </span>
       ),
     },

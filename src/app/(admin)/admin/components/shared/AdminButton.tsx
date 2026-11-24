@@ -11,7 +11,7 @@ const VARIANT_CLASSES: Record<AdminButtonVariant, string> = {
   outline:
     "border border-(--color-border) text-(--color-text-secondary) hover:border-(--color-gold)/40 hover:text-(--admin-accent-ink)",
   ghost: "text-(--color-text-muted) hover:bg-(--color-surface-2) hover:text-(--color-text-primary)",
-  danger: "border border-red-500/50 text-red-500 hover:bg-red-500/10",
+  danger: "border border-(--color-danger)/50 text-(--color-danger) hover:bg-(--color-danger)/10",
 };
 
 const SIZE_CLASSES: Record<AdminButtonSize, string> = {

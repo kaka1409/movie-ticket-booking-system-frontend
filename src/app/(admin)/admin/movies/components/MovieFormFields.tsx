@@ -77,7 +77,7 @@ export default function MovieFormFields({
           <div>
             <span className={ADMIN_LABEL_CLASS}>
               {translate("admin.movies.status")}
-              <span className="ml-0.5 text-red-500">*</span>
+              <span className="ml-0.5 text-(--color-danger)">*</span>
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {STATUS_OPTIONS.map((option) => (
@@ -91,7 +91,7 @@ export default function MovieFormFields({
               ))}
             </div>
             {fieldErrors.status && (
-              <span role="alert" className="mt-1.5 text-[11px] font-semibold text-red-500">
+              <span role="alert" className="mt-1.5 text-[11px] font-semibold text-(--color-danger)">
                 {fieldErrors.status}
               </span>
             )}
@@ -122,7 +122,7 @@ export default function MovieFormFields({
               ))}
             </div>
             {fieldErrors.ageRatingId && (
-              <span role="alert" className="mt-1.5 text-[11px] font-semibold text-red-500">
+              <span role="alert" className="mt-1.5 text-[11px] font-semibold text-(--color-danger)">
                 {fieldErrors.ageRatingId}
               </span>
             )}

@@ -35,9 +35,9 @@ type ResearchStreamEvent =
 
 const STATUS_BADGE_CLASS: Record<string, string> = {
   running: "bg-(--color-gold)/15 text-(--color-gold)",
-  paused: "bg-amber-400/15 text-amber-400",
-  completed: "bg-emerald-400/15 text-emerald-400",
-  failed: "bg-red-500/15 text-red-400",
+  paused: "bg-(--color-warning)/15 text-(--color-warning)",
+  completed: "bg-(--color-success)/15 text-(--color-success)",
+  failed: "bg-(--color-danger)/15 text-(--color-danger)",
   stopped: "bg-(--color-text-muted)/15 text-(--color-text-muted)",
 };
 

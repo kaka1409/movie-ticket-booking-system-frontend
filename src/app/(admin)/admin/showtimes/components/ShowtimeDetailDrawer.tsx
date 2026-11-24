@@ -19,8 +19,8 @@ import type { AdminScheduleSlot, AdminShowtimeSeats } from "@/features/admin/typ
 const SEAT_COLORS: Record<string, string> = {
   free: "border-(--color-border) bg-(--color-surface-2) text-(--color-text-muted)",
   held: "border-(--color-gold)/60 bg-(--color-gold)/15 text-(--color-gold)",
-  booked: "border-red-500/50 bg-red-500/20 text-red-300",
-  checked_in: "border-emerald-500/60 bg-emerald-500/25 text-emerald-300",
+  booked: "border-(--color-danger)/50 bg-(--color-danger)/20 text-(--color-danger)",
+  checked_in: "border-(--color-success)/60 bg-(--color-success)/25 text-(--color-success)",
 };
 
 /** Right-side ops drawer: slot facts + a lazily fetched read-only seat map. */

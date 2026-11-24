@@ -62,9 +62,9 @@ export default function ReviewInlineEdit({ review }: { review: AdminReview }) {
         <div>
           <p className={ADMIN_LABEL_CLASS}>{translate("admin.reviews.column_votes")}</p>
           <p className="mt-0.5 tabular-nums text-(--color-text-primary)">
-            <span className="text-emerald-400">▲ {review.upvoteCount}</span>
+            <span className="text-(--color-success)">▲ {review.upvoteCount}</span>
             {" · "}
-            <span className="text-rose-400">▼ {review.downvoteCount}</span>
+            <span className="text-(--color-danger)">▼ {review.downvoteCount}</span>
           </p>
           <p className="text-(--color-text-muted)">
             {formatCalendarDate(review.createdAt.slice(0, 10), locale)}
