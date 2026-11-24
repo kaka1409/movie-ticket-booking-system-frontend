@@ -46,10 +46,6 @@ export default function AdminDashboardPage() {
         <KpiSection />
       </Suspense>
 
-      <Suspense fallback={<TopMoviesSkeleton />}>
-        <TopMoviesSection />
-      </Suspense>
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Suspense fallback={<LiveShowtimesSkeleton />}>
@@ -63,9 +59,14 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      <Suspense fallback={<PaymentHealthSkeleton />}>
-        <PaymentHealthSection />
-      </Suspense>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <Suspense fallback={<TopMoviesSkeleton />}>
+          <TopMoviesSection />
+        </Suspense>
+        <Suspense fallback={<PaymentHealthSkeleton />}>
+          <PaymentHealthSection />
+        </Suspense>
+      </div>
     </div>
   );
 }

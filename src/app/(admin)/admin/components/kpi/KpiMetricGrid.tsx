@@ -24,6 +24,33 @@ interface KpiMetricGridProps {
 /** The three metrics that get hero cards; everything else falls to the compact row. */
 const PRIMARY_METRIC_KEYS: KpiMetricKey[] = ["revenue", "tickets", "occupancy"];
 
+/** Mini trend line drawn from the window's series — decorative, no axes. */
+function KpiSparkline({ values, color }: { values: number[]; color: string }) {
+  if (values.length < 2) return null;
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const points = values
+    .map(
+      (value, index) =>
+        `${((index / (values.length - 1)) * 100).toFixed(1)},${(30 - ((value - min) / span) * 26 - 2).toFixed(1)}`,
+    )
+    .join(" ");
+
+  return (
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="mt-2 h-8 w-full" aria-hidden>
+      <polyline
+        points={points}
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 /**
  * KPI grid with two emphasis levels: three hero pillars and a compact
  * operational row. Both rows drive the same selection and read their labels
@@ -49,10 +76,10 @@ export default function KpiMetricGrid({
     <div className="mt-4 space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {primaryMetrics.map((metric) => {
-          const window = getKpiWindow(kpi, metric.key, selectedRange);
-          const growth = getKpiGrowth(window);
+          const metricWindow = getKpiWindow(kpi, metric.key, selectedRange);
+          const growth = getKpiGrowth(metricWindow);
           const isSelected = metric.key === selectedMetric;
-          const isOccupancy = isOccupancyWindow(window);
+          const isOccupancy = isOccupancyWindow(metricWindow);
 
           return (
             <button
@@ -82,8 +109,8 @@ export default function KpiMetricGrid({
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-3xs font-bold tabular-nums ${
                       growth.percent >= 0
-                        ? "bg-emerald-500/10 text-emerald-400"
-                        : "bg-rose-500/10 text-rose-400"
+                        ? "bg-(--color-success)/10 text-(--color-success)"
+                        : "bg-(--color-danger)/10 text-(--color-danger)"
                     }`}
                   >
                     {growth.percent >= 0 ? (
@@ -101,28 +128,36 @@ export default function KpiMetricGrid({
 
               <div className="mt-3">
                 <span className="font-mono text-2xl font-black tracking-tight text-(--color-text-primary) tabular-nums sm:text-3xl">
-                  {formatKpiValue(metric.key, window, locale, ticketsSuffix)}
+                  {formatKpiValue(metric.key, metricWindow, locale, ticketsSuffix)}
                 </span>
 
                 {isOccupancy ? (
                   <div className="mt-2.5">
                     <div className="flex items-center justify-between text-3xs text-(--color-text-muted)">
                       <span>
-                        {window.bookedSeats} / {window.totalSeats} {seatsSuffix}
+                        {metricWindow.bookedSeats} / {metricWindow.totalSeats} {seatsSuffix}
                       </span>
-                      <span className="font-mono font-semibold">{window.ratePercent}%</span>
+                      <span className="font-mono font-semibold">{metricWindow.ratePercent}%</span>
                     </div>
                     <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-(--color-surface)">
                       <div
                         className="h-full rounded-full bg-(--color-gold) transition-all"
-                        style={{ width: `${Math.min(100, Math.max(0, window.ratePercent))}%` }}
+                        style={{
+                          width: `${Math.min(100, Math.max(0, metricWindow.ratePercent))}%`,
+                        }}
                       />
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-1 text-3xs text-(--color-text-muted)">
-                    {translate("admin.dashboard.vs_previous_period")}
-                  </p>
+                  <>
+                    <KpiSparkline
+                      values={metricWindow.series.map((point) => point.value)}
+                      color={palette[metric.paletteKey]}
+                    />
+                    <p className="mt-1 text-3xs text-(--color-text-muted)">
+                      {translate("admin.dashboard.vs_previous_period")}
+                    </p>
+                  </>
                 )}
               </div>
             </button>
@@ -132,8 +167,8 @@ export default function KpiMetricGrid({
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         {secondaryMetrics.map((metric) => {
-          const window = getKpiWindow(kpi, metric.key, selectedRange);
-          const growth = getKpiGrowth(window);
+          const metricWindow = getKpiWindow(kpi, metric.key, selectedRange);
+          const growth = getKpiGrowth(metricWindow);
           const isSelected = metric.key === selectedMetric;
 
           return (
@@ -155,7 +190,7 @@ export default function KpiMetricGrid({
                 {growth.percent !== null && (
                   <span
                     className={`font-mono text-3xs font-bold tabular-nums ${
-                      growth.percent >= 0 ? "text-emerald-400" : "text-rose-400"
+                      growth.percent >= 0 ? "text-(--color-success)" : "text-(--color-danger)"
                     }`}
                   >
                     {growth.percent > 0 ? "+" : ""}
@@ -166,7 +201,7 @@ export default function KpiMetricGrid({
 
               <div className="mt-2">
                 <span className="font-mono text-base font-extrabold tracking-tight text-(--color-text-primary) tabular-nums sm:text-lg">
-                  {formatKpiValue(metric.key, window, locale, ticketsSuffix)}
+                  {formatKpiValue(metric.key, metricWindow, locale, ticketsSuffix)}
                 </span>
               </div>
             </button>

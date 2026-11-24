@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronRight, Trophy } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { formatVND, toLocaleTag } from "@/libs/utils";
 import AdminPoster from "../shared/AdminPoster";
+import AdminCardHeader from "../shared/AdminCardHeader";
 import type { AdminTopMoviePerformance } from "@/features/admin/types";
 
 interface TopBoxOfficeTableProps {
@@ -21,17 +20,17 @@ export default function TopBoxOfficeTable({ movies }: TopBoxOfficeTableProps) {
   const getRankBadge = (rank: number) => {
     if (rank === 1)
       return {
-        bg: "bg-amber-500/15 text-amber-400 border-amber-500/40",
+        bg: "bg-(--color-gold)/15 text-(--color-gold) border-(--color-gold)/40",
         label: "1",
       };
     if (rank === 2)
       return {
-        bg: "bg-slate-300/15 text-slate-200 border-slate-300/30",
+        bg: "bg-(--color-surface-2) text-(--color-text-secondary) border-(--color-border)",
         label: "2",
       };
     if (rank === 3)
       return {
-        bg: "bg-amber-700/15 text-amber-500 border-amber-700/30",
+        bg: "bg-(--color-warning)/15 text-(--color-warning) border-(--color-warning)/30",
         label: "3",
       };
     return {
@@ -41,29 +40,13 @@ export default function TopBoxOfficeTable({ movies }: TopBoxOfficeTableProps) {
   };
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card)">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Trophy size={16} className="text-(--color-gold)" aria-hidden />
-          <div>
-            <h2 className="text-sm font-bold text-(--color-text-primary)">
-              {translate("admin.dashboard.top_movies_title")}
-            </h2>
-            <p className="text-3xs text-(--color-text-muted)">
-              {translate("admin.dashboard.top_movies_subtitle")}
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/admin/movies"
-          prefetch={false}
-          className="group inline-flex items-center gap-1 font-mono text-3xs font-bold text-(--color-gold) transition-colors hover:text-(--color-gold-light)"
-        >
-          <span>{translate("admin.dashboard.view_all_movies")}</span>
-          <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      </div>
+    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card) transition-colors hover:border-(--color-text-primary)/50">
+      <AdminCardHeader
+        titleKey="admin.dashboard.top_movies_title"
+        subtitleKey="admin.dashboard.top_movies_subtitle"
+        actionHref="/admin/movies"
+        actionLabelKey="admin.dashboard.view_all_movies"
+      />
 
       {movies.length === 0 ? (
         <p className="mt-4 flex-1 rounded-xl border border-dashed border-(--color-border) px-4 py-8 text-center text-xs text-(--color-text-muted)">

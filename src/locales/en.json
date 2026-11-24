@@ -1407,7 +1407,8 @@
       "action_checkin": "QR Check-in",
       "action_manage_fnb": "Manage F&B",
       "action_cinemas_rooms": "Cinemas & Rooms",
-      "action_users_roles": "Users & Roles"
+      "action_users_roles": "Users & Roles",
+      "action_queue_clear_body": "All cinema ticketing, payments, and moderation queues are settled."
     },
     "showtimes": {
       "title": "Showtimes",

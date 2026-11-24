@@ -225,7 +225,7 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
     : window.series.some((point) => point.value > 0);
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-(--color-border)/70 bg-(--color-surface-2)/30 p-4 sm:p-5">
+    <div className="flex h-full flex-col rounded-2xl border border-(--color-border)/70 bg-(--color-surface-2)/30 p-4 transition-colors hover:border-(--color-text-primary)/50 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
@@ -249,8 +249,8 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
                 growth.percent >= 0
-                  ? "bg-emerald-500/10 text-emerald-500"
-                  : "bg-rose-500/10 text-rose-500"
+                  ? "bg-(--color-success)/10 text-(--color-success)"
+                  : "bg-(--color-danger)/10 text-(--color-danger)"
               }`}
             >
               <TrendingUp

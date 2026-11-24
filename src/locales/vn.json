@@ -1400,14 +1400,15 @@
       "payment_revenue_30d": "doanh thu 30 ngày",
       "payment_stat_success": "thành công",
       "payment_stat_failed": "thất bại",
-      "payment_stat_pending": "chờ",
+      "payment_stat_pending": "đang chờ",
       "payment_stat_expired": "hết hạn",
       "action_create_showtime": "Tạo suất chiếu",
       "action_add_movie": "Thêm phim mới",
       "action_checkin": "Soát vé QR",
       "action_manage_fnb": "Quản lý bắp nước",
       "action_cinemas_rooms": "Rạp & Phòng chiếu",
-      "action_users_roles": "Người dùng & Phân quyền"
+      "action_users_roles": "Người dùng & Phân quyền",
+      "action_queue_clear_body": "Mọi hàng chờ vé, thanh toán và kiểm duyệt đều đã xử lý xong."
     },
     "showtimes": {
       "title": "Suất chiếu",

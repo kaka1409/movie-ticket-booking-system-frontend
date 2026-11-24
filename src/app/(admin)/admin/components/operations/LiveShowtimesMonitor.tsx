@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getRoomDisplayName } from "@/libs/utils";
 import type { AdminLiveShowtimeItem } from "@/features/admin/types";
 import AdminPoster from "../shared/AdminPoster";
+import AdminCardHeader from "../shared/AdminCardHeader";
 
 interface LiveShowtimesMonitorProps {
   showtimes: AdminLiveShowtimeItem[];
@@ -31,19 +30,19 @@ export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitor
       case "in_screen":
         return {
           label: translate("admin.dashboard.status_in_screen"),
-          className: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+          className: "bg-(--color-success)/10 text-(--color-success) border-(--color-success)/30",
           hasPulse: true,
         };
       case "almost_full":
         return {
           label: translate("admin.dashboard.status_almost_full"),
-          className: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+          className: "bg-(--color-warning)/10 text-(--color-warning) border-(--color-warning)/30",
           hasPulse: false,
         };
       case "sold_out":
         return {
           label: translate("admin.dashboard.status_sold_out"),
-          className: "bg-rose-500/10 text-rose-400 border-rose-500/30",
+          className: "bg-(--color-danger)/10 text-(--color-danger) border-(--color-danger)/30",
           hasPulse: false,
         };
       case "ended":
@@ -56,39 +55,21 @@ export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitor
       default:
         return {
           label: translate("admin.dashboard.status_selling"),
-          className: "bg-sky-500/10 text-sky-400 border-sky-500/30",
+          className: "bg-(--color-sky)/10 text-(--color-sky) border-(--color-sky)/30",
           hasPulse: false,
         };
     }
   };
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card)">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--color-gold) opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-(--color-gold)" />
-          </span>
-          <div>
-            <h2 className="text-sm font-bold text-(--color-text-primary)">
-              {translate("admin.dashboard.live_showtimes_title")}
-            </h2>
-            <p className="text-3xs text-(--color-text-muted)">
-              {translate("admin.dashboard.live_showtimes_subtitle")}
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/admin/showtimes"
-          prefetch={false}
-          className="group inline-flex items-center gap-1 font-mono text-3xs font-bold text-(--color-gold) transition-colors hover:text-(--color-gold-light)"
-        >
-          <span>{translate("admin.dashboard.view_all_showtimes")}</span>
-          <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      </div>
+    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card) transition-colors hover:border-(--color-text-primary)/50">
+      <AdminCardHeader
+        pulse
+        titleKey="admin.dashboard.live_showtimes_title"
+        subtitleKey="admin.dashboard.live_showtimes_subtitle"
+        actionHref="/admin/showtimes"
+        actionLabelKey="admin.dashboard.view_all_showtimes"
+      />
 
       {visibleShowtimes.length === 0 ? (
         <p className="mt-4 flex-1 rounded-xl border border-dashed border-(--color-border) px-4 py-8 text-center text-xs text-(--color-text-muted)">
@@ -156,9 +137,9 @@ export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitor
                         <div
                           className={`h-full rounded-full transition-all ${
                             fillPercent >= 90
-                              ? "bg-rose-500"
+                              ? "bg-(--color-danger)"
                               : fillPercent >= 70
-                                ? "bg-amber-500"
+                                ? "bg-(--color-warning)"
                                 : "bg-(--color-gold)"
                           }`}
                           style={{ width: `${fillPercent}%` }}
@@ -175,7 +156,7 @@ export default function LiveShowtimesMonitor({ showtimes }: LiveShowtimesMonitor
                       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-3xs font-semibold ${statusBadge.className}`}
                     >
                       {statusBadge.hasPulse && (
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-success) animate-pulse" />
                       )}
                       <span>{statusBadge.label}</span>
                     </span>

@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronRight, CreditCard, Radio } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { formatCalendarDate } from "@/libs/date";
 import { formatVND } from "@/libs/utils";
@@ -9,6 +8,7 @@ import { formatRelativeTime } from "@/libs/date";
 import type { AdminLiveBookingItem, AdminPaymentMethod } from "@/features/admin/types";
 import AdminAvatar from "../shared/AdminAvatar";
 import AdminPoster from "../shared/AdminPoster";
+import AdminCardHeader from "../shared/AdminCardHeader";
 
 interface LiveBookingsFeedProps {
   bookings: AdminLiveBookingItem[];
@@ -32,29 +32,14 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
   const { locale, translate } = useLocale();
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card)">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Radio size={16} className="text-emerald-400 animate-pulse" aria-hidden />
-          <div>
-            <h2 className="text-sm font-bold text-(--color-text-primary)">
-              {translate("admin.dashboard.live_bookings_title")}
-            </h2>
-            <p className="text-3xs text-(--color-text-muted)">
-              {translate("admin.dashboard.live_bookings_subtitle")}
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/admin/transactions"
-          prefetch={false}
-          className="group inline-flex items-center gap-1 font-mono text-3xs font-bold text-(--color-gold) transition-colors hover:text-(--color-gold-light)"
-        >
-          <span>{translate("admin.dashboard.view_all_bookings")}</span>
-          <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      </div>
+    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card) transition-colors hover:border-(--color-text-primary)/50">
+      <AdminCardHeader
+        pulse
+        titleKey="admin.dashboard.live_bookings_title"
+        subtitleKey="admin.dashboard.live_bookings_subtitle"
+        actionHref="/admin/transactions"
+        actionLabelKey="admin.dashboard.view_all_bookings"
+      />
 
       {bookings.length === 0 ? (
         <p className="mt-4 flex-1 rounded-xl border border-dashed border-(--color-border) px-4 py-8 text-center text-xs text-(--color-text-muted)">
@@ -125,10 +110,10 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
                   <span
                     className={`rounded-full px-2 py-0.5 text-3xs font-bold ${
                       booking.status === "paid"
-                        ? "bg-emerald-500/15 text-emerald-400"
+                        ? "bg-(--color-success)/15 text-(--color-success)"
                         : booking.status === "cancelled"
-                          ? "bg-rose-500/15 text-rose-400"
-                          : "bg-amber-500/15 text-amber-400"
+                          ? "bg-(--color-danger)/15 text-(--color-danger)"
+                          : "bg-(--color-warning)/15 text-(--color-warning)"
                     }`}
                   >
                     {booking.status === "paid"

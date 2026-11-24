@@ -170,7 +170,7 @@ export default function RevenueAttendanceChart({
   );
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card)">
+    <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card) transition-colors hover:border-(--color-text-primary)/50">
       <div>
         <h2 className="text-sm font-bold text-(--color-text-primary)">
           {translate("admin.dashboard.chart_revenue_attendance_title")}
