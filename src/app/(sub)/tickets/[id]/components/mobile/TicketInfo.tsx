@@ -16,6 +16,7 @@ import { isPastStatus, PAST_STATUS_META } from "@/features/tickets/constants";
 import { useCancelTransfer } from "@/features/tickets/hooks/useCancelTransfer";
 import { formatDeadlineTime } from "@/features/tickets/utils";
 import TransferProvenance from "../shared/TransferProvenance";
+import RefundsSection from "../shared/RefundsSection";
 
 export default function TicketInfo() {
   const { ticket, transfer, incomingTransfer } = useTicketDetail();
@@ -85,6 +86,8 @@ export default function TicketInfo() {
             paymentMethod={ticket?.paymentMethod}
             total={ticket?.totalPrice}
           />
+
+          <RefundsSection />
         </div>
 
         <TearLine className="px-0 my-0" lineClassName="mx-3" />

@@ -9,6 +9,7 @@ import QRCode from "@/components/shared/tickets/QRCode";
 import TearLine from "@/components/ui/TearLine";
 import { useTicketDetail } from "@/features/tickets/contexts/TicketDetailContext";
 import { isPastStatus, PAST_STATUS_META } from "@/features/tickets/constants";
+import RefundsSection from "../shared/RefundsSection";
 
 /**
  * Desktop ticket capture component that mirrors mobile TicketInfo design
@@ -70,6 +71,8 @@ export default function TicketCapture() {
           paymentMethod={ticket?.paymentMethod}
           total={ticket?.totalPrice}
         />
+
+        <RefundsSection />
       </div>
 
       <TearLine className="px-0 my-0" lineClassName="mx-6" />
