@@ -7,6 +7,7 @@ import type {
   EligibleShowtime,
   EligibleShowtimeWire,
   PastTicket,
+  ProcessingTicket,
   Recipient,
   SearchRecipientWire,
   TicketDetailWire,
@@ -20,6 +21,7 @@ import {
   toDetailTicket,
   toEligibleShowtime,
   toPastTicket,
+  toProcessingTicket,
   toRecipient,
   toUpcomingTicket,
 } from "./adapters";
@@ -60,6 +62,25 @@ export async function getPastTickets(
   if ("error" in result) return result;
   return {
     data: result.data.map((summary) => toPastTicket(summary, locale)),
+    meta: result.meta,
+  };
+}
+
+/** Processing tickets — tickets with an open money obligation, paginated. */
+export async function getProcessingTickets(
+  page: number,
+  cookie?: string,
+  locale: "en" | "vn" = "en",
+): Promise<ApiResponse<ProcessingTicket[], TicketPageMeta>> {
+  const result = await apiFetch<TicketSummaryWire[], TicketPageMeta>(
+    `/tickets/processing?page=${page}`,
+    undefined,
+    undefined,
+    cookie,
+  );
+  if ("error" in result) return result;
+  return {
+    data: result.data.map((summary) => toProcessingTicket(summary, locale)),
     meta: result.meta,
   };
 }
@@ -158,11 +179,14 @@ export const getTicketsForTab = cache(
     const result =
       tab === "past"
         ? await settleApiResponse(getPastTickets(page, cookie, locale))
-        : await settleApiResponse(getUpcomingTickets(page, cookie, locale));
+        : tab === "processing"
+          ? await settleApiResponse(getProcessingTickets(page, cookie, locale))
+          : await settleApiResponse(getUpcomingTickets(page, cookie, locale));
 
     if ("error" in result) {
       return {
         upcoming: [],
+        processing: [],
         past: [],
         meta: DEFAULT_TICKET_META,
         error: result.error,
@@ -171,7 +195,8 @@ export const getTicketsForTab = cache(
     }
 
     return {
-      upcoming: tab === "past" ? [] : (result.data as UpcomingTicket[]),
+      upcoming: tab === "upcoming" ? (result.data as UpcomingTicket[]) : [],
+      processing: tab === "processing" ? (result.data as ProcessingTicket[]) : [],
       past: tab === "past" ? (result.data as PastTicket[]) : [],
       meta: result.meta ?? DEFAULT_TICKET_META,
       error: null,

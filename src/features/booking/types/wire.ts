@@ -124,6 +124,22 @@ export type PaymentOutcomeWithIntent = PaymentOutcome & { intent: PaymentIntent 
 /** Scripted answers the demo provider may return. */
 export type SimulatedOutcome = "success" | "failure" | "cancelled";
 
+/** Lifecycle of one refund attempt against the settlement payment. */
+export type BookingRefundStatus = "pending" | "processing" | "succeeded" | "failed";
+
+/** One refund row on `GET /bookings/:id` (and every ticket detail built on it). */
+export interface BookingRefund {
+  id: string;
+  amount: number;
+  status: BookingRefundStatus;
+  /** Payment-method code (e.g. `simulated`); `null` when none was recorded. */
+  method: string | null;
+  reason: string | null;
+  providerRefundId: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
 /** `GET /bookings/:id` (contract §4.11) — status pages + payment result. */
 export interface BookingDetail {
   id: string;
@@ -158,6 +174,11 @@ export interface BookingDetail {
   combos: { id: string; name: string; quantity: number; price: number }[];
   foods: { id: string; name: string; quantity: number; price: number }[];
   contact: { name: string; email: string; phone: string } | null;
+  /**
+   * Refund attempts on this booking's settlement payment — empty when none.
+   * Optional because `POST /bookings` shares this shape and may omit it.
+   */
+  refunds?: BookingRefund[];
 }
 
 /** Wire shape allows nulls that the FE cards render as non-null strings. */

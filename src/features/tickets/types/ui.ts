@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { ErrorResponse } from "@/libs/api";
+import type { BookingRefund } from "@/features/booking/types";
 import type { TicketStatus } from "../constants";
-import type { TicketPageMeta } from "./wire";
+import type { TicketPageMeta, TicketRefundStatus } from "./wire";
 
 export interface SeatTicket {
   /** Backend seat UUID — present on detail payloads, absent on list summaries. */
@@ -89,6 +90,8 @@ export interface UpcomingTicket {
    * Absent while the viewer is a pending recipient: the ticket is not theirs yet.
    */
   qrCode?: string;
+  /** Refund attempts on the booking's settlement payment — detail payloads only. */
+  refunds?: BookingRefund[];
 }
 
 export interface PastTicket {
@@ -127,6 +130,49 @@ export interface PastTicket {
   totalPrice?: number;
   paymentMethod?: string;
   foodDrink?: FoodDrinkItem[];
+  /** Refund attempts on the booking's settlement payment — detail payloads only. */
+  refunds?: BookingRefund[];
+}
+
+/**
+ * The open money obligation that keeps a ticket in the processing bucket —
+ * mirrors the summary wire's `obligation` (backend decides membership).
+ */
+export interface TicketObligation {
+  kind: "refund" | "transfer_payment";
+  direction?: "sent" | "received";
+  amount: number;
+  refundStatus?: "pending" | "processing" | "failed";
+}
+
+/**
+ * Processing-tab card: a ticket with an open money obligation (refund in
+ * flight/failed, or a transfer the recipient has not paid). Carries the same
+ * display fields as the other list cards plus the obligation that explains it.
+ */
+export interface ProcessingTicket {
+  id: string;
+  showtimeId?: string;
+  movie: string;
+  format: string;
+  datetime: string;
+  /** Epoch ms of the showtime start / end — same wall-clock source as `datetime`. */
+  startsAtMs: number;
+  endsAtMs: number;
+  poster: string;
+  cinema: string;
+  room?: string;
+  seatItems: SeatTicket[];
+  ticketCount: number;
+  totalPrice?: number;
+  /** Settled-transfer provenance, same shape as `PastTicket.transferProvenance`. */
+  transferProvenance?: {
+    direction: "sent" | "received";
+    counterpartyName: string;
+  };
+  refundStatus?: TicketRefundStatus | null;
+  refundAmount?: number | null;
+  obligation?: TicketObligation | null;
 }
 
 /* ─── Booking Modification Types ────────────────────────── */
@@ -172,10 +218,11 @@ export type ShowtimeLoadStatus = "loading" | "ready" | "empty" | "error";
 /** Load lifecycle of the seat map painted for the modify flow's target showtime. */
 export type SeatMapLoadStatus = "loading" | "ready" | "error";
 
-export type TicketTab = "upcoming" | "past";
+export type TicketTab = "upcoming" | "processing" | "past";
 
 export interface TicketListData {
   upcoming: UpcomingTicket[];
+  processing: ProcessingTicket[];
   past: PastTicket[];
   meta: TicketPageMeta;
   error: ErrorResponse["error"] | null;

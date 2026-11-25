@@ -2,6 +2,21 @@ import type { BookingDetail } from "@/features/booking/types";
 
 /* ─── Wire shapes (mirror the backend TicketSummary / TicketDetail) ─── */
 
+/** Refund lifecycle on a ticket summary — `succeeded` never lands in processing. */
+export type TicketRefundStatus = "pending" | "processing" | "succeeded" | "failed";
+
+/**
+ * The open money obligation that put a ticket in the processing bucket:
+ * a refund in flight (or failed) on the viewer's settlement payment, or an
+ * `awaiting_payment` transfer the recipient has not paid yet.
+ */
+export interface TicketSummaryObligation {
+  kind: "refund" | "transfer_payment";
+  direction?: "sent" | "received";
+  amount: number;
+  refundStatus?: "pending" | "processing" | "failed";
+}
+
 export interface TicketSummaryWire {
   ticketId: string;
   bookingId: string;
@@ -23,6 +38,12 @@ export interface TicketSummaryWire {
   pendingTransfer: { id: string; recipientName: string } | null;
   /** Settled-transfer provenance for the viewer, `null` when never transferred. */
   transfer: { direction: "sent" | "received"; counterpartyName: string } | null;
+  /** Latest refund state on the viewer's settlement payment; absent off-list. */
+  refundStatus?: TicketRefundStatus | null;
+  /** Refund amount in VND; present only while a refund obligation is open. */
+  refundAmount?: number | null;
+  /** Why the ticket sits in the processing bucket; `null` on other lists. */
+  obligation?: TicketSummaryObligation | null;
 }
 
 export interface TicketDetailWire extends BookingDetail {

@@ -4,6 +4,7 @@ import { POSTER_FALLBACK } from "../constants";
 import type {
   FoodDrinkItem,
   PastTicket,
+  ProcessingTicket,
   SeatTicket,
   TicketDetailWire,
   TicketSummaryWire,
@@ -92,6 +93,36 @@ export function toPastTicket(summary: TicketSummaryWire, locale: "en" | "vn"): P
   };
 }
 
+/**
+ * Summary → processing card. The backend already decided this ticket has an
+ * open money obligation, so the card's job is display: the obligation (and the
+ * summary-level refund fields as fallback) drive the status chip.
+ */
+export function toProcessingTicket(
+  summary: TicketSummaryWire,
+  locale: "en" | "vn",
+): ProcessingTicket {
+  const startsAtMs = buildShowtimeStart(summary.showtimeDate, summary.showtimeStart).getTime();
+  return {
+    id: summary.ticketId,
+    movie: summary.movieTitle,
+    format: summary.format,
+    datetime: formatShowtimeWallClock(summary.showtimeDate, summary.showtimeStart, locale),
+    startsAtMs,
+    endsAtMs: buildShowtimeEnd(summary.showtimeDate, summary.showtimeEnd, startsAtMs),
+    poster: summary.posterUrl ?? POSTER_FALLBACK,
+    cinema: summary.cinemaName,
+    seatItems: summary.seatLabels.map((label): SeatTicket => ({ label, type: "", price: 0 })),
+    ticketCount: summary.seatCount,
+    room: getRoomDisplayName({ name: summary.roomName, nameVi: summary.roomNameVi }, locale),
+    totalPrice: summary.totalPrice,
+    transferProvenance: summary.transfer ?? undefined,
+    refundStatus: summary.refundStatus ?? null,
+    refundAmount: summary.refundAmount ?? null,
+    obligation: summary.obligation ?? null,
+  };
+}
+
 /* ─── Detail adapter ─── */
 
 /** Backend combos + foods → one `foodDrink` list (`quantity` → `qty`). */
@@ -149,6 +180,9 @@ export function toDetailTicket(
       ? getPaymentLabel(paymentMethods, detail.payment.method)
       : undefined,
     foodDrink,
+    // `BookingDetail.refunds` arrives on every detail read; the receipt section
+    // hides itself when the array is empty.
+    refunds: detail.refunds ?? [],
   };
 
   // A ticket I gave away stays `active` for whoever holds it now, so the
