@@ -36,7 +36,7 @@ export default async function TicketsPage({
   const locale = await getRequestLocale();
 
   const query = await searchParams;
-  const tab = query.tab === "past" ? "past" : "upcoming";
+  const tab = query.tab === "past" || query.tab === "processing" ? query.tab : "upcoming";
   const page = Math.max(1, Number(query.page) || 1);
 
   return (

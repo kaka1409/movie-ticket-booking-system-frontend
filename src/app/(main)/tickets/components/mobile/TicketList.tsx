@@ -13,7 +13,7 @@ interface TicketListProps<T extends { id: string | number }> {
 }
 
 /**
- * Shared ticket list for the tickets page (upcoming + past tabs).
+ * Shared ticket list for the tickets page (upcoming/processing/past tabs).
  * Pagination lives in the URL (`?tab=&page=`) — the page server-fetches one
  * page and the pager navigates, so there is no "load more" state here.
  */

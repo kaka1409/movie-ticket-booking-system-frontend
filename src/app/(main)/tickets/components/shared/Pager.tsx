@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { TicketPageMeta } from "@/features/tickets/types";
+import type { TicketPageMeta, TicketTab } from "@/features/tickets/types";
 
 /**
  * Server-rendered pager for the tickets listing. Page state lives in the URL
  * (`?tab=&page=`) so every page is a fresh server fetch — no client slicing.
  * Renders nothing for a single page.
  */
-export default function Pager({ meta, tab }: { meta: TicketPageMeta; tab: "upcoming" | "past" }) {
+export default function Pager({ meta, tab }: { meta: TicketPageMeta; tab: TicketTab }) {
   if (meta.totalPages <= 1) return null;
 
   const href = (page: number) => `/tickets?tab=${tab}&page=${page}`;

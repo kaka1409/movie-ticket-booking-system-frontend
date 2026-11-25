@@ -3,6 +3,7 @@ import SectionFallback from "@/components/ui/SectionFallback";
 import type { TicketTab } from "@/features/tickets/types";
 
 import UpcomingTicketList from "./components/mobile/UpcomingTicketList";
+import ProcessingTicketList from "./components/mobile/ProcessingTicketList";
 import PastTicketList from "./components/mobile/PastTicketList";
 import Pager from "./components/shared/Pager";
 import TicketsContent from "./components/desktop/TicketsContent";
@@ -20,7 +21,7 @@ type TicketSectionProps = {
  * `cache()`-memoized loader, so the pair still costs one backend call.
  */
 export async function MobileTicketListSection({ tab, page, cookie, locale }: TicketSectionProps) {
-  const { upcoming, past, meta, error, isUnauthorized } = await getTicketsForTab(
+  const { upcoming, processing, past, meta, error, isUnauthorized } = await getTicketsForTab(
     tab,
     page,
     cookie,
@@ -34,6 +35,8 @@ export async function MobileTicketListSection({ tab, page, cookie, locale }: Tic
     <>
       {tab === "upcoming" ? (
         <UpcomingTicketList tickets={upcoming} />
+      ) : tab === "processing" ? (
+        <ProcessingTicketList tickets={processing} />
       ) : (
         <PastTicketList tickets={past} />
       )}
@@ -44,7 +47,7 @@ export async function MobileTicketListSection({ tab, page, cookie, locale }: Tic
 
 /** Desktop listing: its header carries the tab links and the row count. */
 export async function DesktopTicketsSection({ tab, page, cookie, locale }: TicketSectionProps) {
-  const { upcoming, past, meta, error, isUnauthorized } = await getTicketsForTab(
+  const { upcoming, processing, past, meta, error, isUnauthorized } = await getTicketsForTab(
     tab,
     page,
     cookie,
@@ -54,5 +57,7 @@ export async function DesktopTicketsSection({ tab, page, cookie, locale }: Ticke
   if (isUnauthorized) return null;
   if (error) return <SectionFallback error={error} />;
 
-  return <TicketsContent tab={tab} upcoming={upcoming} past={past} meta={meta} />;
+  return (
+    <TicketsContent tab={tab} upcoming={upcoming} processing={processing} past={past} meta={meta} />
+  );
 }

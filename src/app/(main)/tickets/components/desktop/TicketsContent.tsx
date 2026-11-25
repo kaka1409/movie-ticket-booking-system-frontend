@@ -4,34 +4,49 @@ import Link from "next/link";
 import { Ticket, Film } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { TicketPageMeta } from "@/features/tickets/types";
-import type { PastTicket, UpcomingTicket } from "@/features/tickets/types";
+import type {
+  PastTicket,
+  ProcessingTicket,
+  TicketTab,
+  UpcomingTicket,
+} from "@/features/tickets/types";
 import EmptyState from "@/components/ui/EmptyState";
 import Tabs from "@/components/ui/Tabs";
 import Pager from "@/app/(main)/tickets/components/shared/Pager";
 import PastTicketCard from "./PastTicketCard";
+import ProcessingTicketCard from "./ProcessingTicketCard";
 import UpcomingTicketCard from "./UpcomingTicketCard";
 import LocaleTransition from "@/components/ui/LocaleTransition";
 import DesktopPageHeader from "@/components/shared/DesktopPageHeader";
-import type { TicketTab } from "@/features/tickets/types";
+
+const EMPTY_STATE_KEYS: Record<TicketTab, { title: string; description: string }> = {
+  upcoming: { title: "tickets.no_upcoming", description: "tickets.no_upcoming_desc" },
+  processing: { title: "tickets.no_processing", description: "tickets.no_processing_desc" },
+  past: { title: "tickets.no_past", description: "tickets.no_past_desc" },
+};
 
 /**
  * Desktop ticket listing:
- * Supports quick tab navigation between upcoming and past passes,
+ * Supports quick tab navigation between upcoming, processing and past passes,
  * rich empty-state with film discovery CTA, and paginated responsive cards.
  */
 export default function TicketsContent({
   tab,
   upcoming,
+  processing,
   past,
   meta,
 }: {
   tab: TicketTab;
   upcoming: UpcomingTicket[];
+  processing: ProcessingTicket[];
   past: PastTicket[];
   meta: TicketPageMeta;
 }) {
   const { translate } = useLocale();
-  const isEmpty = tab === "upcoming" ? upcoming.length === 0 : past.length === 0;
+  const tickets = tab === "upcoming" ? upcoming : tab === "processing" ? processing : past;
+  const isEmpty = tickets.length === 0;
+  const emptyKeys = EMPTY_STATE_KEYS[tab];
 
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-8 lg:px-8">
@@ -46,6 +61,7 @@ export default function TicketsContent({
             stretch={false}
             tabs={[
               { key: "upcoming", label: translate("tickets.upcoming") },
+              { key: "processing", label: translate("tickets.processing") },
               { key: "past", label: translate("tickets.past") },
             ]}
           />
@@ -57,10 +73,8 @@ export default function TicketsContent({
           {isEmpty ? (
             <EmptyState
               icon={Ticket}
-              title={translate(tab === "upcoming" ? "tickets.no_upcoming" : "tickets.no_past")}
-              description={translate(
-                tab === "upcoming" ? "tickets.no_upcoming_desc" : "tickets.no_past_desc",
-              )}
+              title={translate(emptyKeys.title)}
+              description={translate(emptyKeys.description)}
             >
               {tab === "upcoming" && (
                 <Link
@@ -77,7 +91,11 @@ export default function TicketsContent({
               <div className="grid gap-6 lg:grid-cols-2">
                 {tab === "upcoming"
                   ? upcoming.map((ticket) => <UpcomingTicketCard key={ticket.id} ticket={ticket} />)
-                  : past.map((ticket) => <PastTicketCard key={ticket.id} ticket={ticket} />)}
+                  : tab === "processing"
+                    ? processing.map((ticket) => (
+                        <ProcessingTicketCard key={ticket.id} ticket={ticket} />
+                      ))
+                    : past.map((ticket) => <PastTicketCard key={ticket.id} ticket={ticket} />)}
               </div>
             </LocaleTransition>
           )}
