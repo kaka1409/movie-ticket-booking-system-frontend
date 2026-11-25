@@ -8,6 +8,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import TearLine from "@/components/ui/TearLine";
 import Badge from "@/components/ui/Badge";
 import TicketCountdown from "@/components/shared/tickets/TicketCountdown";
+import ShowingSoonBadge from "@/components/shared/tickets/ShowingSoonBadge";
 import type { UpcomingTicket } from "@/features/tickets/types";
 import QuickQrModal from "./QuickQrModal";
 
@@ -56,6 +57,7 @@ export default function UpcomingTicketCard({ ticket }: { ticket: UpcomingTicket 
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <ShowingSoonBadge startsAtMs={ticket.startsAtMs} />
                 <Badge variant="gold" size="xs" className="uppercase font-extrabold">
                   {ticket.format}
                 </Badge>

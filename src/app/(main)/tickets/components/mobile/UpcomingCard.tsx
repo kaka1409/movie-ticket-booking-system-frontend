@@ -7,6 +7,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import TearLine from "@/components/ui/TearLine";
 import type { UpcomingTicket } from "@/features/tickets/types";
 import TicketCountdown from "@/components/shared/tickets/TicketCountdown";
+import ShowingSoonBadge from "@/components/shared/tickets/ShowingSoonBadge";
 
 export default function UpcomingCard({ ticket }: { ticket: UpcomingTicket }) {
   const { translate } = useLocale();
@@ -55,6 +56,7 @@ export default function UpcomingCard({ ticket }: { ticket: UpcomingTicket }) {
           </div>
 
           <div className="flex gap-2 flex-wrap">
+            <ShowingSoonBadge startsAtMs={ticket.startsAtMs} />
             <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-(--color-surface-2) text-(--color-text-secondary) border border-(--color-border)">
               {ticket.format}
             </span>
