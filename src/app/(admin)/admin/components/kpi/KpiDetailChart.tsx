@@ -50,13 +50,13 @@ function formatTickValue(value: number, format: KpiValueFormat): string {
 }
 
 function CartesianChart({
-  window,
+  metricWindow,
   kind,
   color,
   alpha,
   format,
 }: {
-  window: KpiWindow;
+  metricWindow: KpiWindow;
   kind: "line" | "bar";
   color: string;
   alpha: string;
@@ -64,15 +64,15 @@ function CartesianChart({
 }) {
   const { palette } = useAdminChartTheme();
   const { locale } = useLocale();
-  const { minValue, maxValue } = useSeriesScale(window.series);
+  const { minValue, maxValue } = useSeriesScale(metricWindow.series);
 
   const chartData = useMemo(
     () => ({
-      labels: window.series.map((point) => point.label),
+      labels: metricWindow.series.map((point) => point.label),
       datasets: [
         kind === "line"
           ? {
-              data: window.series.map((point) => point.value),
+              data: metricWindow.series.map((point) => point.value),
               fill: true,
               borderColor: color,
               backgroundColor: alpha,
@@ -85,7 +85,7 @@ function CartesianChart({
               pointBorderWidth: 2,
             }
           : {
-              data: window.series.map((point) => point.value),
+              data: metricWindow.series.map((point) => point.value),
               backgroundColor: color,
               borderRadius: 6,
               borderSkipped: false,
@@ -94,7 +94,7 @@ function CartesianChart({
             },
       ],
     }),
-    [window.series, kind, color, alpha, palette.surface],
+    [metricWindow.series, kind, color, alpha, palette.surface],
   );
 
   const chartOptions = useMemo<ChartOptions>(
@@ -154,10 +154,10 @@ function CartesianChart({
   return <Line data={chartData} options={chartOptions as ChartOptions<"line">} />;
 }
 
-function OccupancyGauge({ window }: { window: KpiWindow }) {
+function OccupancyGauge({ metricWindow }: { metricWindow: KpiWindow }) {
   const { palette } = useAdminChartTheme();
   const { locale, translate } = useLocale();
-  const occupancy = isOccupancyWindow(window) ? window : null;
+  const occupancy = isOccupancyWindow(metricWindow) ? metricWindow : null;
   const ratePercent = occupancy?.ratePercent ?? 0;
 
   const chartData = useMemo(
@@ -214,15 +214,15 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
   const { locale, translate } = useLocale();
   const { palette } = useAdminChartTheme();
   const metricDef = KPI_METRICS.find((entry) => entry.key === metric) ?? KPI_METRICS[0];
-  const window = getKpiWindow(kpi, metric, range);
-  const growth = getKpiGrowth(window);
+  const metricWindow = getKpiWindow(kpi, metric, range);
+  const growth = getKpiGrowth(metricWindow);
   const chartKind = getKpiChartKind(metric);
   const valueFormat = getKpiValueFormat(metric);
   const accentColor = palette[metricDef.paletteKey];
   const accentAlpha = palette[`${metricDef.paletteKey}Alpha`];
-  const hasData = isOccupancyWindow(window)
-    ? window.totalSeats > 0
-    : window.series.some((point) => point.value > 0);
+  const hasData = isOccupancyWindow(metricWindow)
+    ? metricWindow.totalSeats > 0
+    : metricWindow.series.some((point) => point.value > 0);
 
   return (
     <div className="flex h-full flex-col rounded-2xl border border-(--color-border)/70 bg-(--color-surface-2)/30 p-4 transition-colors hover:border-(--color-text-primary)/50 sm:p-5">
@@ -243,7 +243,7 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
 
         <div className="flex items-baseline gap-2.5">
           <span className="text-xl font-bold tracking-tight text-(--color-text-primary)">
-            {formatKpiValue(metric, window, locale, translate("admin.dashboard.tickets_suffix"))}
+            {formatKpiValue(metric, metricWindow, locale, translate("admin.dashboard.tickets_suffix"))}
           </span>
           {growth.percent !== null && (
             <span
@@ -273,10 +273,10 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
       <div className="mt-4 h-64 w-full flex-1">
         {hasData ? (
           chartKind === "gauge" ? (
-            <OccupancyGauge window={window} />
+            <OccupancyGauge metricWindow={metricWindow} />
           ) : (
             <CartesianChart
-              window={window}
+              metricWindow={metricWindow}
               kind={chartKind}
               color={accentColor}
               alpha={accentAlpha}

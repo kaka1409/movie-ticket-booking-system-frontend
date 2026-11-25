@@ -15,7 +15,7 @@ const BODY_CLASS = "text-[15px] leading-7 text-(--color-text-primary)";
 
 export default function TermsOfServicePage() {
   const { locale, translate } = useLocale();
-  const document = locale === "vn" ? TERMS_OF_SERVICE_VN : TERMS_OF_SERVICE_EN;
+  const terms = locale === "vn" ? TERMS_OF_SERVICE_VN : TERMS_OF_SERVICE_EN;
 
   const relatedLinks = [
     {
@@ -39,7 +39,7 @@ export default function TermsOfServicePage() {
     <main className="relative mx-auto w-full max-w-6xl px-5 py-10 md:px-8 md:py-14">
       <LegalBackdrop />
       <div className="relative lg:flex lg:gap-14">
-        <LegalToc sections={document.sections} label={translate("legal.on_this_page")} />
+        <LegalToc sections={terms.sections} label={translate("legal.on_this_page")} />
 
         <article className="relative min-w-0 flex-1 lg:max-w-[720px]">
           <header>
@@ -48,11 +48,11 @@ export default function TermsOfServicePage() {
                 aria-hidden
                 className="inline-block h-7 w-1 shrink-0 rounded-sm bg-(--color-gold)"
               />
-              {document.title}
+              {terms.title}
             </h1>
             <p className="mt-3 text-xs text-(--color-text-muted)">
-              {document.effectiveDate} · {translate("legal.updated")} {document.updatedDate} · v
-              {document.version}
+              {terms.effectiveDate} · {translate("legal.updated")} {terms.updatedDate} · v
+              {terms.version}
             </p>
           </header>
 
@@ -60,9 +60,9 @@ export default function TermsOfServicePage() {
             <TermsHeroArt />
           </div>
 
-          <PolicyText text={document.intro} className={`mt-6 ${BODY_CLASS}`} />
+          <PolicyText text={terms.intro} className={`mt-6 ${BODY_CLASS}`} />
 
-          {document.sections.map((section) => (
+          {terms.sections.map((section) => (
             <section key={section.id} id={section.id} className="mt-10 scroll-mt-24">
               <h2 className="flex items-center gap-2.5 text-xl font-bold text-(--color-text-primary)">
                 <span
