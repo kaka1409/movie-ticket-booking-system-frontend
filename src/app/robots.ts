@@ -8,7 +8,17 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // Account/booking surfaces are personal — never index them.
-        disallow: ["/profile", "/tickets", "/booking", "/notifications", "/login", "/register"],
+        disallow: [
+          "/profile",
+          "/tickets",
+          "/booking",
+          "/notifications",
+          "/login",
+          "/register",
+          "/forgot-password",
+          "/reset-password",
+          "/verify-email",
+        ],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

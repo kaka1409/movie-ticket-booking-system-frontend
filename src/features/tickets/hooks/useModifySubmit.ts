@@ -79,6 +79,9 @@ export function useModifySubmit(): ModifySubmit {
         return;
       }
 
+      // The ticket moved buckets (new showtime/seats) — refresh so the cached
+      // detail and /tickets list do not serve the pre-modify payload.
+      router.refresh();
       router.push(`/tickets/${id}/modify/success`);
     });
   };

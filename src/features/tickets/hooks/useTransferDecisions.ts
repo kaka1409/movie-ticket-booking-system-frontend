@@ -68,6 +68,8 @@ export function useTransferDecisions(): TransferDecisions {
       declinedToastedRef.current = true;
       notify(translate("tickets.transfer.declined"), { variant: "success" });
     }
+    // The offer is gone — refresh so /tickets does not serve the stale list.
+    router.refresh();
     router.replace("/tickets");
   }, [declineState, router, translate, notify]);
 

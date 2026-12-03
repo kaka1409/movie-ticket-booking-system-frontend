@@ -10,8 +10,8 @@ import PhoneField from "./PhoneField";
 
 /**
  * Gates the form on the session-restore call so the account prefill runs with a
- * resolved `user` — initializing the fields inline used to leave them empty on a
- * hard refresh, because AuthContext resolves asynchronously.
+ * resolved `user` — initializing inline would leave the fields empty on a hard
+ * refresh, because AuthContext resolves asynchronously.
  */
 export default function ContactForm({
   className = "px-4 space-y-4",

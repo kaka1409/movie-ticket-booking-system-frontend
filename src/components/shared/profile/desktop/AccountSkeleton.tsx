@@ -28,7 +28,7 @@ export default function AccountSkeleton({ children }: { children?: ReactNode }) 
         </div>
       </div>
 
-      {/* 2. Horizontal Tabs Skeleton — `AccountTabs`: icon + label per item, `p-4` */}
+      {/* Mirrors AccountTabs: icon + label per item, `p-4` */}
       <div className="mt-4 flex gap-1 overflow-hidden border-b border-(--color-border)">
         {["w-12", "w-16", "w-14", "w-20", "w-16"].map((width, index) => (
           <div

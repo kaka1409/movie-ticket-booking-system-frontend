@@ -35,8 +35,11 @@ export async function SuccessReceiptSection({
         <ReceiptCard movie={movie} booking={booking} paymentMethods={paymentMethods} />
       </div>
       {withCapture && (
-        // Off-screen, not display:none — html-to-image only captures rendered elements.
-        <div className="pointer-events-none absolute top-0 -left-[10000px]">
+        // Off-screen, not display:none — html-to-image only captures rendered
+        // elements. The surface reset keeps the PNG identical to the
+        // `/tickets/[id]` card: the desktop panel's `surface-raised` scope would
+        // otherwise lift `--color-surface` to surface-2 inside the capture.
+        <div className="pointer-events-none absolute top-0 -left-[10000px] [--color-surface:var(--color-surface-base)]">
           <TicketCaptureCard
             movie={movie}
             booking={booking}

@@ -32,21 +32,26 @@ export default function SuccessContent({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-12 lg:px-8">
-      <SuccessHero />
+      <div className="rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 lg:p-6">
+        {/* Lifts every nested card to `--color-surface-2` (see global.css). */}
+        <div className="surface-raised">
+          <SuccessHero />
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        {receipt}
-        <SuccessSidePanel
-          booking={booking}
-          transactionId={transactionId}
-          onDownload={() =>
-            downloadTicket(
-              `ticket-${bookingRef}.png`,
-              document.getElementById("success-ticket-capture"),
-            )
-          }
-          isDownloading={isDownloading}
-        />
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+            {receipt}
+            <SuccessSidePanel
+              booking={booking}
+              transactionId={transactionId}
+              onDownload={() =>
+                downloadTicket(
+                  `ticket-${bookingRef}.png`,
+                  document.getElementById("success-ticket-capture"),
+                )
+              }
+              isDownloading={isDownloading}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,9 +1,7 @@
 import type { LegalDocument } from "../types";
 
 /**
- * English Privacy Policy draft. Operator identity fields are placeholders —
- * they MUST be replaced with verified legal entity details before release.
- * Practices described match the actual app: email/phone/fullname, booking
+ * English Privacy Policy. Practices described match the actual app: email/phone/fullname, booking
  * contact fields, payment references only (no card data), refresh cookie +
  * RAM access token, localStorage wishlist draft.
  */
@@ -11,15 +9,15 @@ export const PRIVACY_POLICY_EN: LegalDocument = {
   title: "Privacy Policy",
   intro:
     "This Privacy Policy explains how PrimeSeat collects, uses, stores and protects your personal data when you use our movie ticket booking service. Please read it carefully before creating an account or booking a ticket.",
-  effectiveDate: "January 21, 2026",
-  updatedDate: "November 21, 2026",
-  version: "1.0-draft",
+  effectiveDate: "December 2, 2026",
+  updatedDate: "December 2, 2026",
+  version: "1.0",
   sections: [
     {
       id: "introduction",
       title: "1. Introduction and Data Controller",
       paragraphs: [
-        'PrimeSeat ("we", "us", "our") operates a movie ticket booking platform. The data controller responsible for your personal data is [CẦN BỔ SUNG: legal entity name], located at [CẦN BỔ SUNG: registered address]. You can reach our data contact at [CẦN BỔ SUNG: privacy contact email].',
+        'PrimeSeat ("we", "us", "our") operates a movie ticket booking platform as a graduation project. The data controller responsible for your personal data is PrimeSeat Graduation Project, located at 20 Cong Hoa, HCMC, Vietnam. You can reach our data contact at primeseat.demo@gmail.com.',
         "This policy applies to the PrimeSeat website and applications, regardless of how you access them.",
       ],
     },
@@ -90,7 +88,7 @@ export const PRIVACY_POLICY_EN: LegalDocument = {
       id: "your-rights",
       title: "10. Your Data Protection Rights",
       paragraphs: [
-        "Depending on applicable law (including Vietnam's Personal Data Protection framework), you may have rights to access, correct, delete or restrict processing of your personal data, and to object to certain processing. To exercise these rights, contact us at [CẦN BỔ SUNG: privacy contact email] or via the [Contact page](/contact).",
+        "Depending on applicable law (including Vietnam's Personal Data Protection framework), you may have rights to access, correct, delete or restrict processing of your personal data, and to object to certain processing. To exercise these rights, contact us at primeseat.demo@gmail.com or via the [Contact page](/contact).",
       ],
     },
     {
@@ -111,7 +109,7 @@ export const PRIVACY_POLICY_EN: LegalDocument = {
       id: "contact",
       title: "13. Contact and Data Requests",
       paragraphs: [
-        "For privacy questions or data requests, contact [CẦN BỔ SUNG: privacy contact email]. We will respond within the timeframe required by applicable law.",
+        "For privacy questions or data requests, contact primeseat.demo@gmail.com. We will respond within the timeframe required by applicable law.",
       ],
     },
   ],

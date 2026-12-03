@@ -5,13 +5,13 @@ import Link from "next/link";
 import { CalendarDays, MapPin, Ticket, ArrowRight, UserCheck } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import ObligationBadge from "@/app/(main)/tickets/components/shared/ObligationBadge";
-import WithdrawOfferButton from "@/app/(main)/tickets/components/shared/WithdrawOfferButton";
 import type { ProcessingTicket } from "@/features/tickets/types";
 
 /**
  * Desktop processing-tab card: same shell as PastTicketCard, but the status
- * badge is the open money obligation (refund in flight/failed, or a transfer
- * payment the recipient has not made yet).
+ * badge is the open obligation (refund in flight/failed, or a transfer
+ * offer/deal still in progress). Cancelling the offer lives on the ticket
+ * detail page.
  */
 export default function ProcessingTicketCard({ ticket }: { ticket: ProcessingTicket }) {
   const { translate } = useLocale();
@@ -67,12 +67,6 @@ export default function ProcessingTicketCard({ ticket }: { ticket: ProcessingTic
               )}
             </div>
           </div>
-
-          {ticket.obligation?.kind === "transfer_payment" && (
-            <div className="mt-2">
-              <WithdrawOfferButton ticketId={ticket.id} />
-            </div>
-          )}
 
           <div className="mt-3 flex items-center justify-between border-t border-(--color-border)/40 pt-2 text-xs">
             <span className="flex items-center gap-1.5 text-(--color-text-secondary)">

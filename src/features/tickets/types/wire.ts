@@ -6,12 +6,13 @@ import type { BookingDetail } from "@/features/booking/types";
 export type TicketRefundStatus = "pending" | "processing" | "succeeded" | "failed";
 
 /**
- * The open money obligation that put a ticket in the processing bucket:
- * a refund in flight (or failed) on the viewer's settlement payment, or an
+ * The open obligation that put a ticket in the processing bucket:
+ * a refund in flight (or failed) on the viewer's settlement payment, a
+ * `pending` transfer offer the sender is waiting on, or an
  * `awaiting_payment` transfer the recipient has not paid yet.
  */
 export interface TicketSummaryObligation {
-  kind: "refund" | "transfer_payment";
+  kind: "refund" | "transfer_payment" | "transfer_offer";
   direction?: "sent" | "received";
   amount: number;
   refundStatus?: "pending" | "processing" | "failed";

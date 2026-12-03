@@ -20,7 +20,7 @@ function FaqEntry({ item }: { item: FaqItem }) {
         aria-controls={panelId}
         className={`group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3.5 -mx-3 text-left transition-colors hover:bg-(--color-surface-2) ${PRESS_SOFT_CLASS}`}
       >
-        <span className="text-sm font-semibold text-(--color-text-secondary) transition-colors group-hover:text-(--color-gold)">
+        <span className="text-sm font-semibold text-white transition-colors group-hover:text-(--color-gold)">
           {item.q}
         </span>
         <ChevronDown

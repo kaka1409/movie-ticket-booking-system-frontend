@@ -6,17 +6,17 @@ import { useLocale } from "@/contexts/LocaleContext";
 import enMessages from "@/locales/en.json";
 import vnMessages from "@/locales/vn.json";
 import StaticPage, { StaticPageCard, StaticPageText } from "@/components/shared/StaticPage";
+import ContactForm from "./components/ContactForm";
 import { PRESS_SOFT_CLASS } from "@/libs/press";
 
-const SUPPORT_EMAIL = "support@primeseat.vn";
+const SUPPORT_EMAIL = "primeseat.demo@gmail.com";
 
 const LINK_CARD_CLASS =
   "group flex items-center justify-between gap-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 transition-colors hover:border-(--color-gold)/40";
 
 /**
- * Public contact page — info-only (no form): the backend has no contact
- * endpoint yet, so the honest surface is the support mailbox plus pointers
- * into the Help Center and Refund Policy.
+ * Public contact page — the support-message form (`POST /contact`) plus the
+ * support mailbox and pointers into the Help Center and Refund Policy.
  */
 export default function ContactPage() {
   const { locale } = useLocale();
@@ -59,6 +59,8 @@ export default function ContactPage() {
           </div>
         </div>
       </StaticPageCard>
+
+      <ContactForm />
 
       <Link href="/help" className={LINK_CARD_CLASS}>
         <div>

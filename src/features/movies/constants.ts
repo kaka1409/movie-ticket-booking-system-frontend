@@ -52,11 +52,12 @@ export const MOVIES_PAGE_SIZE = 8;
 export const REVALIDATE_60 = { next: { revalidate: 60 } } as const;
 
 /**
- * Movie detail changes rarely and is adopted into the booking draft, so it
- * gets a much longer TTL — this is the main lever keeping `/movies/:slug`
- * hits off the backend during the booking flow.
+ * Movie detail is adopted into the booking draft, so it keeps a short TTL —
+ * long enough to keep `/movies/:slug` hits off the backend during the booking
+ * flow, short enough that admin edits (title, synopsis, cast) reach visitors
+ * within a minute. The backend's own `movies` cache absorbs the extra fetches.
  */
-export const REVALIDATE_MOVIE_DETAIL = { next: { revalidate: 3600 } } as const;
+export const REVALIDATE_MOVIE_DETAIL = { next: { revalidate: 60 } } as const;
 
 export const RECOMMENDED_LIMIT = 8;
 

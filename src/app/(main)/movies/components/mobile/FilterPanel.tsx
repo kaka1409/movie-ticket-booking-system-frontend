@@ -152,14 +152,14 @@ export default function FilterPanel() {
                     filters.ratingMin ? "text-(--color-gold)" : "text-(--color-text-muted)"
                   }
                 >
-                  {filters.ratingMin ? `≥ ${filters.ratingMin}` : "—"}
+                  {`≥ ${filters.ratingMin || RATING_MIN}`}
                 </span>
                 <span
                   className={
                     filters.ratingMax ? "text-(--color-gold)" : "text-(--color-text-muted)"
                   }
                 >
-                  {filters.ratingMax ? `≤ ${filters.ratingMax}` : "—"}
+                  {`≤ ${filters.ratingMax || RATING_MAX}`}
                 </span>
               </div>
             </div>

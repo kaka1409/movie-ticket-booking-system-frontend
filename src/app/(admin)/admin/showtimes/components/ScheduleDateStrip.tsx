@@ -55,7 +55,7 @@ export default function ScheduleDateStrip({
               }`}
             >
               <span
-                className={`text-3xs font-bold tracking-widest uppercase ${
+                className={`text-xs font-bold tracking-widest uppercase ${
                   isSelected ? "text-(--color-bg)" : "text-(--color-text-muted)"
                 }`}
               >
@@ -69,7 +69,7 @@ export default function ScheduleDateStrip({
                 {String(dayOfMonth).padStart(2, "0")}
               </span>
               <span
-                className={`text-3xs font-semibold tracking-widest ${
+                className={`text-xs font-semibold tracking-widest ${
                   isSelected ? "text-[#0F0F0F99]" : "text-(--color-text-muted)"
                 }`}
               >

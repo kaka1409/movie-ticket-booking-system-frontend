@@ -27,7 +27,13 @@ function isActiveLink(href: string, pathname: string): boolean {
 
 /* Auth screens bring their own card and CTA; a header "Login" button on top of
    them is noise. The profile chip still wins when a session exists. */
-const AUTH_ROUTES = ["/login", "/register", "/forgot-password"] as const;
+const AUTH_ROUTES = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+] as const;
 
 function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));

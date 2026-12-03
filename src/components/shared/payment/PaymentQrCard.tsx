@@ -73,7 +73,7 @@ export default function PaymentQrCard({
       <div className="mt-5 flex justify-center">
         {intent?.qrPayload ? (
           <div className="rounded-2xl bg-white p-4">
-            <QRCodeSVG value={intent.qrPayload} size={qrSize} level="M" marginSize={0} />
+            <QRCodeSVG value={intent.qrPayload} size={qrSize} level="H" marginSize={0} />
           </div>
         ) : (
           <div className="flex w-full flex-col items-center gap-3 py-14 text-center">

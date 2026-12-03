@@ -44,10 +44,10 @@ export default function SuccessSidePanel({
         </p>
 
         <div className="mt-5 space-y-3">
-          <Button icon={Download} onClick={onDownload} loading={isDownloading}>
+          <Button size="md" icon={Download} onClick={onDownload} loading={isDownloading}>
             {translate("booking.status.success.download")}
           </Button>
-          <Button variant="outline" icon={Home} href="/">
+          <Button variant="loadMore" size="md" icon={Home} href="/">
             {translate("booking.common.back_to_home")}
           </Button>
         </div>

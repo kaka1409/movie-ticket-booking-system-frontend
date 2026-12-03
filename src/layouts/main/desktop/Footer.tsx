@@ -8,7 +8,13 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { usePathname } from "next/navigation";
 import { PRESS_CLASS, PRESS_SOFT_CLASS } from "@/libs/press";
 
-const AUTH_ROUTES = ["/login", "/register", "/forgot-password"] as const;
+const AUTH_ROUTES = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+] as const;
 
 function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));

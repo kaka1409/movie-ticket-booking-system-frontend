@@ -74,7 +74,6 @@ export default function RouteProgressBar() {
     doneRef.current = done;
   });
 
-  // End of navigation: pathname changed.
   useEffect(() => {
     if (pathname !== lastPathnameRef.current) {
       lastPathnameRef.current = pathname;
@@ -86,7 +85,6 @@ export default function RouteProgressBar() {
     return undefined;
   }, [pathname, visible, done]);
 
-  // Start of navigation: intercept internal link clicks.
   useEffect(() => {
     const isInternalNavigation = (anchor: HTMLAnchorElement, event: MouseEvent) => {
       if (event.defaultPrevented) return false;

@@ -141,7 +141,6 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
   const movie = movieResult.data;
   const sectionProps = { slug, locale };
 
-  // Build BreadcrumbList structured data for SEO
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

@@ -64,8 +64,11 @@ export default function CheckinScanner() {
     <div className="space-y-4">
       <QrCameraScanner onScan={handleScan} disabled={isPending} />
       <div className={ADMIN_CARD_CLASS + " p-5"}>
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-          <AdminFormField labelKey="admin.checkin.payload" hintKey="admin.checkin.payload_hint">
+        {/* The hint lives outside AdminFormField: inside the label it would
+            push the field's bottom edge below the input and drop the button
+            off the input row under `items-end`. */}
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+          <AdminFormField labelKey="admin.checkin.payload">
             <input
               type="text"
               name="payload"
@@ -75,17 +78,18 @@ export default function CheckinScanner() {
               autoFocus
             />
           </AdminFormField>
-          <div className="flex items-end">
-            <AdminButton
-              icon={ScanLine}
-              variant="primary"
-              size="md"
-              disabled={isPending}
-              onClick={() => submit()}
-            >
-              {translate("admin.checkin.submit")}
-            </AdminButton>
-          </div>
+          <AdminButton
+            icon={ScanLine}
+            variant="primary"
+            size="md"
+            disabled={isPending}
+            onClick={() => submit()}
+          >
+            {translate("admin.checkin.submit")}
+          </AdminButton>
+          <p className="text-[11px] leading-snug text-(--color-text-muted) sm:col-start-1">
+            {translate("admin.checkin.payload_hint")}
+          </p>
         </div>
 
         {error && (

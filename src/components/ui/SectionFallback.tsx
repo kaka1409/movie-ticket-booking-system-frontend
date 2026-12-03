@@ -24,12 +24,10 @@ export default function SectionFallback({ error }: { error?: ErrorResponse["erro
       className="surface-raised mx-(--space-md) overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface) shadow-(--shadow-card) md:mx-auto md:max-w-7xl md:rounded-3xl"
     >
       <div className="grid grid-cols-1 items-center md:grid-cols-12">
-        {/* Left / Top: Interactive Client-Server cinema artwork */}
         <div className="border-b border-(--color-border) md:col-span-7 md:border-b-0 md:border-r">
           <SectionFallbackArt />
         </div>
 
-        {/* Right / Bottom: Status details and retry action */}
         <div className="flex flex-col justify-center p-6 text-center sm:p-8 md:col-span-5 md:text-left">
           <span className="text-2xs font-mono font-bold uppercase tracking-[0.2em] text-(--color-gold)">
             {translate("error.status_offline") || "STATUS // OFFLINE"}

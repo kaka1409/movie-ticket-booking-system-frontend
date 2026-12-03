@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarClock, ChevronDown, Popcorn, Users } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import Badge from "@/components/ui/Badge";
+import Collapse from "@/components/ui/Collapse";
 import { getRoomDisplayName } from "@/libs/utils";
 import type { AdminScheduleResult, AdminScheduleSlot } from "@/features/admin/types";
 
@@ -142,7 +143,7 @@ export default function ScheduleHierarchy({
               </span>
             </button>
 
-            {!cinemaCollapsed && (
+            <Collapse open={!cinemaCollapsed}>
               <div className="space-y-3">
                 {cinema.rooms.map((room) => {
                   const roomCollapsed = collapsedRooms.has(room.id);
@@ -177,7 +178,7 @@ export default function ScheduleHierarchy({
                         </span>
                       </button>
 
-                      {!roomCollapsed && (
+                      <Collapse open={!roomCollapsed}>
                         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                           {room.showtimes.map((slot) => {
                             const matches = movieFilter === "" || slot.movie.slug === movieFilter;
@@ -267,7 +268,7 @@ export default function ScheduleHierarchy({
                                       <p className="truncate text-sm font-bold text-(--color-text-primary)">
                                         {slot.movie.title}
                                       </p>
-                                      <p className="text-2xs text-(--color-text-muted)">
+                                      <p className="text-xs text-(--color-text-muted)">
                                         {schedule.date}
                                       </p>
                                     </div>
@@ -299,7 +300,7 @@ export default function ScheduleHierarchy({
                                                 <span className="block text-sm font-bold tabular-nums text-(--color-text-primary)">
                                                   {other.startTime}–{other.endTime}
                                                 </span>
-                                                <span className="block truncate text-2xs text-(--color-text-muted)">
+                                                <span className="block truncate text-xs text-(--color-text-muted)">
                                                   {roomCinema} ·{" "}
                                                   {getRoomDisplayName(
                                                     { name: roomName, nameVi: roomNameVi },
@@ -308,7 +309,7 @@ export default function ScheduleHierarchy({
                                                   · {other.format}
                                                 </span>
                                               </span>
-                                              <span className="shrink-0 text-2xs font-bold tabular-nums text-(--color-text-muted)">
+                                              <span className="shrink-0 text-xs font-bold tabular-nums text-(--color-text-muted)">
                                                 {other.bookedSeats + other.heldSeats}/
                                                 {other.totalSeats}
                                               </span>
@@ -323,12 +324,12 @@ export default function ScheduleHierarchy({
                             );
                           })}
                         </div>
-                      )}
+                      </Collapse>
                     </div>
                   );
                 })}
               </div>
-            )}
+            </Collapse>
           </section>
         );
       })}

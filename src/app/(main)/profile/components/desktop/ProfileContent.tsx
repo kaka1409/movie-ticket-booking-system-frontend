@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ShieldCheck, KeyRound, ArrowRight } from "lucide-react";
+import { ShieldCheck, KeyRound, ArrowRight, BadgeCheck } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatCalendarDate, toDateInputValue } from "@/libs/date";
@@ -26,12 +26,18 @@ export default function ProfileContent({
 
   if (!user) return null;
 
-  const personalDetails: Array<{ label: string; value: string | null; hint?: string }> = [
+  const personalDetails: Array<{
+    label: string;
+    value: string | null;
+    hint?: string;
+    verified?: boolean;
+  }> = [
     { label: translate("profile.edit.full_name"), value: user.name },
     {
       label: translate("profile.edit.email"),
       value: user.email,
       hint: translate("profile.edit.email_readonly"),
+      verified: user.emailVerified,
     },
     { label: translate("profile.edit.phone"), value: user.phone },
     {
@@ -74,11 +80,18 @@ export default function ProfileContent({
                   <dt className="text-2xs font-bold uppercase tracking-widest text-(--color-text-muted)">
                     {detail.label}
                   </dt>
-                  <dd className="mt-1 text-sm font-semibold text-(--color-text-primary)">
+                  <dd className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-(--color-text-primary)">
                     {detail.value ?? (
                       <span className="font-normal text-(--color-text-muted)">
                         {translate("profile.not_set")}
                       </span>
+                    )}
+                    {detail.verified && (
+                      <BadgeCheck
+                        size={14}
+                        aria-label={translate("profile.edit.email_verified")}
+                        className="shrink-0 text-emerald-400"
+                      />
                     )}
                   </dd>
                   {detail.hint && (

@@ -12,6 +12,14 @@ interface QrCameraScannerProps {
   disabled?: boolean;
 }
 
+/** Tears a scanner down with its stream stopped synchronously — `destroy()`
+ * defers stream teardown by ~300ms, and a reopen inside that window would
+ * attach to a stream the old scanner then kills. */
+function destroyScanner(scanner: QrScanner) {
+  void scanner.pause(true);
+  scanner.destroy();
+}
+
 /**
  * Rear-camera QR reader for the gate demo: `qr-scanner` owns the
  * `getUserMedia` stream and decode loop, so the component only toggles the
@@ -22,29 +30,37 @@ export default function QrCameraScanner({ onScan, disabled }: QrCameraScannerPro
   const { translate } = useLocale();
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerRef = useRef<QrScanner | null>(null);
+  // Bumped by every start/stop/destroy so a `getUserMedia` that resolves after
+  // its scanner was torn down cannot flip the UI on — qr-scanner resolves
+  // (it does not reject) when stopped mid-start.
+  const startIdRef = useRef(0);
   const [isActive, setIsActive] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const autoStartRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   const stop = useCallback(() => {
-    scannerRef.current?.destroy();
+    startIdRef.current += 1;
+    const scanner = scannerRef.current;
     scannerRef.current = null;
+    if (scanner) destroyScanner(scanner);
     setIsActive(false);
   }, []);
 
   const start = useCallback(async () => {
     const video = videoRef.current;
     if (!video) return;
+    const startId = ++startIdRef.current;
     setIsStarting(true);
     setError(null);
+    let scanner: QrScanner | null = null;
     try {
-      const scanner = new QrScanner(
+      scanner = new QrScanner(
         video,
         (result) => {
           onScan(result.data);
-          scanner.destroy();
-          scannerRef.current = null;
+          if (scannerRef.current === scanner) scannerRef.current = null;
+          if (scanner) destroyScanner(scanner);
           setIsActive(false);
         },
         {
@@ -55,13 +71,18 @@ export default function QrCameraScanner({ onScan, disabled }: QrCameraScannerPro
       );
       scannerRef.current = scanner;
       await scanner.start();
+      if (startId !== startIdRef.current) {
+        destroyScanner(scanner);
+        return;
+      }
       setIsActive(true);
     } catch {
-      scannerRef.current?.destroy();
-      scannerRef.current = null;
+      if (startId !== startIdRef.current) return;
+      if (scannerRef.current === scanner) scannerRef.current = null;
+      if (scanner) destroyScanner(scanner);
       setError(translate("admin.checkin.camera_error"));
     } finally {
-      setIsStarting(false);
+      if (startId === startIdRef.current) setIsStarting(false);
     }
   }, [onScan, translate]);
 
@@ -74,8 +95,19 @@ export default function QrCameraScanner({ onScan, disabled }: QrCameraScannerPro
   }, [disabled, start]);
 
   // The stream must die with the component — leaving /admin/check-in mid-scan
-  // would keep the camera LED on.
-  useEffect(() => () => scannerRef.current?.destroy(), []);
+  // would keep the camera LED on. StrictMode's simulated unmount runs this
+  // cleanup too: bumping the id invalidates the in-flight start and resetting
+  // `autoStartRef` lets the remount fire a fresh one.
+  useEffect(
+    () => () => {
+      startIdRef.current += 1;
+      autoStartRef.current = false;
+      const scanner = scannerRef.current;
+      scannerRef.current = null;
+      if (scanner) destroyScanner(scanner);
+    },
+    [],
+  );
 
   return (
     <div>
@@ -100,7 +132,7 @@ export default function QrCameraScanner({ onScan, disabled }: QrCameraScannerPro
           <div className="pointer-events-none absolute inset-6 rounded-lg border-2 border-(--color-gold)/70" />
         )}
       </div>
-      <p className="mt-2 text-center text-2xs text-(--color-text-muted)">
+      <p className="mt-2 text-center text-xs text-(--color-text-muted)">
         {translate("admin.checkin.camera_hint")}
       </p>
 
@@ -124,7 +156,7 @@ export default function QrCameraScanner({ onScan, disabled }: QrCameraScannerPro
         )}
       </div>
 
-      {error && <p className="mt-2 text-2xs text-(--color-danger)">{error}</p>}
+      {error && <p className="mt-2 text-xs text-(--color-danger)">{error}</p>}
     </div>
   );
 }

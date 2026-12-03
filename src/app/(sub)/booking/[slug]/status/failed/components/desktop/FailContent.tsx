@@ -18,11 +18,16 @@ export default function FailContent({
 }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-12 lg:px-8">
-      <FailHero reason={reason} />
+      <div className="rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 lg:p-6">
+        {/* Lifts every nested card to `--color-surface-2` (see global.css). */}
+        <div className="surface-raised">
+          <FailHero reason={reason} />
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        {receipt}
-        <FailSidePanel />
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+            {receipt}
+            <FailSidePanel />
+          </div>
+        </div>
       </div>
     </div>
   );

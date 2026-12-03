@@ -11,6 +11,7 @@ import { useProfileForm } from "@/features/profile/hooks/useProfileForm";
 import { useAvatarUpload } from "@/features/profile/hooks/useAvatarUpload";
 import { DEFAULT_AVATAR_SRC } from "@/components/ui/Avatar";
 import AccountShell from "@/components/shared/profile/desktop/AccountShell";
+import EmailVerificationStatus from "@/components/shared/profile/EmailVerificationStatus";
 
 /**
  * Desktop edit-profile view:
@@ -178,6 +179,7 @@ export default function EditProfileContent() {
               <p className="mt-1.5 px-1 text-3xs text-(--color-text-muted)">
                 {translate("profile.edit.email_readonly")}
               </p>
+              <EmailVerificationStatus />
             </div>
           </div>
 

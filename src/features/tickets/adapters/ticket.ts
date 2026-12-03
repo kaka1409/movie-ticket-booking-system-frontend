@@ -116,7 +116,13 @@ export function toProcessingTicket(
     ticketCount: summary.seatCount,
     room: getRoomDisplayName({ name: summary.roomName, nameVi: summary.roomNameVi }, locale),
     totalPrice: summary.totalPrice,
-    transferProvenance: summary.transfer ?? undefined,
+    // `transfer` only covers settled deals; an open offer still needs the
+    // recipient line, so fall back to the owner-side `pendingTransfer` badge.
+    transferProvenance:
+      summary.transfer ??
+      (summary.pendingTransfer
+        ? { direction: "sent", counterpartyName: summary.pendingTransfer.recipientName }
+        : undefined),
     refundStatus: summary.refundStatus ?? null,
     refundAmount: summary.refundAmount ?? null,
     obligation: summary.obligation ?? null,

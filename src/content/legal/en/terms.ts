@@ -1,26 +1,25 @@
 import type { LegalDocument } from "../types";
 
 /**
- * English Terms of Service draft. Every clause mirrors actual PrimeSeat
+ * English Terms of Service. Every clause mirrors actual PrimeSeat
  * functionality (verified against the backend): 10-minute seat holds,
  * 2-hour cancellation cutoff, whole-booking cancel at 100%, modify once per
  * ticket (same movie/cinema, same price), transfer with no fee and a
  * 15-minute payment window, MoMo + simulated payments.
- * Operator identity fields are placeholders — NOT production-ready.
  */
 export const TERMS_OF_SERVICE_EN: LegalDocument = {
   title: "Terms of Service",
   intro:
     "These Terms of Service govern your use of the PrimeSeat movie ticket booking platform. By creating an account or completing a booking you agree to these terms. If you do not agree, please do not use the service.",
-  effectiveDate: "January 21, 2026",
-  updatedDate: "November 21, 2026",
-  version: "1.0-draft",
+  effectiveDate: "December 2, 2026",
+  updatedDate: "December 2, 2026",
+  version: "1.0",
   sections: [
     {
       id: "acceptance",
       title: "1. Acceptance of Terms",
       paragraphs: [
-        'These terms form a binding agreement between you and [CẦN BỔ SUNG: legal entity name] ("PrimeSeat", "we", "us"). If you use the service on behalf of an organization, you confirm you are authorized to bind it.',
+        'These terms form a binding agreement between you and PrimeSeat Graduation Project ("PrimeSeat", "we", "us"). If you use the service on behalf of an organization, you confirm you are authorized to bind it.',
       ],
     },
     {
@@ -35,7 +34,7 @@ export const TERMS_OF_SERVICE_EN: LegalDocument = {
       id: "account-security",
       title: "3. Account Security",
       paragraphs: [
-        "Keep your password confidential and do not share your session. Notify us immediately at [CẦN BỔ SUNG: support email] if you suspect unauthorized access.",
+        "Keep your password confidential and do not share your session. Notify us immediately at primeseat.demo@gmail.com if you suspect unauthorized access.",
       ],
     },
     {
@@ -66,7 +65,7 @@ export const TERMS_OF_SERVICE_EN: LegalDocument = {
       title: "7. Cancellation and Refunds",
       paragraphs: [
         "You may cancel a booking free of charge up to 2 hours before the showtime. Cancellation applies to the entire booking (individual seats cannot be cancelled separately) and refunds 100% of the amount paid.",
-        "Self-service cancellation is unavailable within 2 hours of the showtime or after it has started. Where a refund applies, PrimeSeat records the refund request against your payment. Once the applicable refund-processing functionality is available, eligible refunds will be submitted to the payment provider for settlement. Completion will follow the provider's procedures and timelines. See the Refund Policy for the full process.",
+        "Self-service cancellation is unavailable within 2 hours of the showtime or after it has started. Where a refund applies, PrimeSeat records the refund request against your payment and submits it to the payment provider for settlement. Completion follows the provider's procedures and timelines. See the Refund Policy for the full process.",
       ],
     },
     {
@@ -116,7 +115,7 @@ export const TERMS_OF_SERVICE_EN: LegalDocument = {
       id: "disputes",
       title: "14. Dispute Resolution",
       paragraphs: [
-        "Please contact us first at [CẦN BỔ SUNG: support email] so we can resolve issues directly. Unresolved disputes are subject to the laws of [CẦN BỔ SUNG: jurisdiction] and the competent courts of [CẦN BỔ SUNG: jurisdiction].",
+        "Please contact us first at primeseat.demo@gmail.com so we can resolve issues directly. Unresolved disputes are subject to the laws of Vietnam and the competent courts of Vietnam.",
       ],
     },
     {
@@ -130,7 +129,7 @@ export const TERMS_OF_SERVICE_EN: LegalDocument = {
       id: "contact",
       title: "16. Contact Information",
       paragraphs: [
-        "Questions about these terms: [CẦN BỔ SUNG: legal entity name], [CẦN BỔ SUNG: registered address], [CẦN BỔ SUNG: support email].",
+        "Questions about these terms: PrimeSeat Graduation Project, 20 Cong Hoa, HCMC, Vietnam, primeseat.demo@gmail.com.",
       ],
     },
   ],

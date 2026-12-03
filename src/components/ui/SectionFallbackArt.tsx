@@ -189,7 +189,6 @@ export default function SectionFallbackArt() {
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        {/* Ambient background grid and radar lines */}
         <g stroke="#ffffff" strokeOpacity="0.04" strokeWidth="1">
           <line x1="20" y1="110" x2="520" y2="110" strokeDasharray="6 6" />
           <line x1="270" y1="20" x2="270" y2="200" strokeDasharray="6 6" />
@@ -204,15 +203,12 @@ export default function SectionFallbackArt() {
           strokeDasharray="2 4"
         />
 
-        {/* Left Client connection beam (outgoing) */}
         <path d="M 165 110 L 225 110" stroke="#ffcc4d" strokeWidth="2" strokeDasharray="5 3" />
         <circle cx="165" cy="110" r="3" fill="#ffcc4d" />
 
-        {/* Right Server connection beam (incoming) */}
         <path d="M 315 110 L 375 110" stroke="#ef4444" strokeWidth="2" strokeDasharray="5 3" />
         <circle cx="375" cy="110" r="3" fill="#ef4444" />
 
-        {/* Interrupted signal fracture spark in the gap */}
         <path
           d="M 225 110 L 238 103 L 252 117 L 268 105 L 284 116 L 298 104 L 315 110"
           fill="none"
@@ -221,7 +217,6 @@ export default function SectionFallbackArt() {
           strokeDasharray="3 3"
         />
 
-        {/* Client Terminal (Ticket) Node */}
         <g
           ref={(element) => {
             elementsRef.current["client-node"] = element;
@@ -259,7 +254,6 @@ export default function SectionFallbackArt() {
             strokeDasharray="3 3"
           />
 
-          {/* Barcode details on ticket stub */}
           <line
             x1="24"
             y1="-18"
@@ -297,7 +291,6 @@ export default function SectionFallbackArt() {
             strokeWidth="1.2"
           />
 
-          {/* Micro HUD badge */}
           <rect
             x="-36"
             y="-20"
@@ -324,14 +317,12 @@ export default function SectionFallbackArt() {
           <rect x="-36" y="6" width="22" height="3" rx="1.5" fill="#ffcc4d" fillOpacity="0.5" />
         </g>
 
-        {/* Server Core Hub Node */}
         <g
           ref={(element) => {
             elementsRef.current["server-node"] = element;
           }}
           transform="translate(425, 110)"
         >
-          {/* Rack brackets */}
           <path
             d="M -50 -36 L -50 -48 L -38 -48"
             stroke="#ffffff"
@@ -410,7 +401,6 @@ export default function SectionFallbackArt() {
           <circle cx="0" cy="0" r="8" fill="#ef4444" fillOpacity="0.85" />
           <circle cx="0" cy="0" r="2.5" fill="#ffffff" />
 
-          {/* Micro HUD badge */}
           <rect
             x="-28"
             y="-45"
@@ -435,7 +425,6 @@ export default function SectionFallbackArt() {
           </text>
         </g>
 
-        {/* Floating Popcorn Cluster 1 */}
         <g
           ref={(element) => {
             elementsRef.current["popcorn-1"] = element;
@@ -448,7 +437,6 @@ export default function SectionFallbackArt() {
           <circle cx="-3.5" cy="4.5" r="5" fill="#ffffff" fillOpacity="0.75" />
         </g>
 
-        {/* Floating Popcorn Cluster 2 */}
         <g
           ref={(element) => {
             elementsRef.current["popcorn-2"] = element;
@@ -461,7 +449,6 @@ export default function SectionFallbackArt() {
           <circle cx="5" cy="-3.5" r="4.5" fill="#ffffff" fillOpacity="0.8" />
         </g>
 
-        {/* Central Data Packet Diamond */}
         <g
           ref={(element) => {
             elementsRef.current["data-diamond"] = element;
@@ -482,13 +469,11 @@ export default function SectionFallbackArt() {
           <circle cx="0" cy="0" r="2.8" fill="#ffcc4d" />
         </g>
 
-        {/* Scattered static embers */}
         <circle cx="215" cy="85" r="2" fill="#ffcc4d" fillOpacity="0.75" />
         <circle cx="330" cy="75" r="2" fill="#ffffff" fillOpacity="0.7" />
         <circle cx="210" cy="140" r="2" fill="#ef4444" fillOpacity="0.8" />
         <circle cx="335" cy="145" r="2.5" fill="#ffcc4d" fillOpacity="0.6" />
 
-        {/* Micro status footer banner */}
         <text
           x="270"
           y="204"

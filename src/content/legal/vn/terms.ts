@@ -1,19 +1,19 @@
 import type { LegalDocument } from "../types";
 
-/** Điều khoản sử dụng tiếng Việt — bản nháp, các trường pháp nhân là placeholder. */
+/** Điều khoản sử dụng tiếng Việt của đồ án tốt nghiệp PrimeSeat. */
 export const TERMS_OF_SERVICE_VN: LegalDocument = {
   title: "Điều khoản sử dụng",
   intro:
     "Điều khoản sử dụng này điều chỉnh việc bạn sử dụng nền tảng đặt vé xem phim PrimeSeat. Khi tạo tài khoản hoặc hoàn tất đặt vé, bạn đồng ý với các điều khoản này. Nếu không đồng ý, vui lòng không sử dụng dịch vụ.",
-  effectiveDate: "21 tháng 1, 2026",
-  updatedDate: "21 tháng 11, 2026",
-  version: "1.0-draft",
+  effectiveDate: "2 tháng 12, 2026",
+  updatedDate: "2 tháng 12, 2026",
+  version: "1.0",
   sections: [
     {
       id: "acceptance",
       title: "1. Chấp nhận điều khoản",
       paragraphs: [
-        'Các điều khoản này tạo thành thỏa thuận ràng buộc giữa bạn và [CẦN BỔ SUNG: tên pháp nhân] ("PrimeSeat", "chúng tôi"). Nếu bạn sử dụng dịch vụ thay mặt cho một tổ chức, bạn xác nhận mình có thẩm quyền ràng buộc tổ chức đó.',
+        'Các điều khoản này tạo thành thỏa thuận ràng buộc giữa bạn và Đồ án tốt nghiệp PrimeSeat ("PrimeSeat", "chúng tôi"). Nếu bạn sử dụng dịch vụ thay mặt cho một tổ chức, bạn xác nhận mình có thẩm quyền ràng buộc tổ chức đó.',
       ],
     },
     {
@@ -28,7 +28,7 @@ export const TERMS_OF_SERVICE_VN: LegalDocument = {
       id: "account-security",
       title: "3. Bảo mật tài khoản",
       paragraphs: [
-        "Giữ mật khẩu bảo mật và không chia sẻ phiên đăng nhập. Thông báo ngay cho chúng tôi tại [CẦN BỔ SUNG: email hỗ trợ] nếu nghi ngờ truy cập trái phép.",
+        "Giữ mật khẩu bảo mật và không chia sẻ phiên đăng nhập. Thông báo ngay cho chúng tôi tại primeseat.demo@gmail.com nếu nghi ngờ truy cập trái phép.",
       ],
     },
     {
@@ -59,7 +59,7 @@ export const TERMS_OF_SERVICE_VN: LegalDocument = {
       title: "7. Hủy vé và hoàn tiền",
       paragraphs: [
         "Bạn có thể hủy booking miễn phí cho đến 2 giờ trước giờ chiếu. Việc hủy áp dụng cho toàn bộ booking (không thể hủy riêng từng ghế) và hoàn 100% số tiền đã thanh toán.",
-        "Không thể tự hủy trong vòng 2 giờ trước giờ chiếu hoặc sau khi suất chiếu bắt đầu. Khi áp dụng hoàn tiền, PrimeSeat ghi nhận yêu cầu hoàn tiền trên giao dịch của bạn. Khi chức năng xử lý hoàn tiền tương ứng khả dụng, các khoản hoàn đủ điều kiện sẽ được gửi đến nhà cung cấp thanh toán để quyết toán. Việc hoàn tất sẽ tuân theo quy trình và thời gian của nhà cung cấp. Xem Chính sách hoàn vé để biết quy trình đầy đủ.",
+        "Không thể tự hủy trong vòng 2 giờ trước giờ chiếu hoặc sau khi suất chiếu bắt đầu. Khi áp dụng hoàn tiền, PrimeSeat ghi nhận yêu cầu hoàn tiền trên giao dịch của bạn và gửi đến nhà cung cấp thanh toán để quyết toán. Việc hoàn tất tuân theo quy trình và thời gian của nhà cung cấp. Xem Chính sách hoàn vé để biết quy trình đầy đủ.",
       ],
     },
     {
@@ -109,7 +109,7 @@ export const TERMS_OF_SERVICE_VN: LegalDocument = {
       id: "disputes",
       title: "14. Giải quyết tranh chấp",
       paragraphs: [
-        "Vui lòng liên hệ chúng tôi trước tại [CẦN BỔ SUNG: email hỗ trợ] để giải quyết trực tiếp. Tranh chấp không giải quyết được chịu sự điều chỉnh của pháp luật [CẦN BỔ SUNG: thẩm quyền] và tòa án có thẩm quyền tại [CẦN BỔ SUNG: thẩm quyền].",
+        "Vui lòng liên hệ chúng tôi trước tại primeseat.demo@gmail.com để giải quyết trực tiếp. Tranh chấp không giải quyết được chịu sự điều chỉnh của pháp luật Việt Nam và tòa án có thẩm quyền tại Việt Nam.",
       ],
     },
     {
@@ -123,7 +123,7 @@ export const TERMS_OF_SERVICE_VN: LegalDocument = {
       id: "contact",
       title: "16. Thông tin liên hệ",
       paragraphs: [
-        "Câu hỏi về điều khoản này: [CẦN BỔ SUNG: tên pháp nhân], [CẦN BỔ SUNG: địa chỉ đăng ký], [CẦN BỔ SUNG: email hỗ trợ].",
+        "Câu hỏi về điều khoản này: Đồ án tốt nghiệp PrimeSeat, 20 Công Hòa, TP. Hồ Chí Minh, Việt Nam, primeseat.demo@gmail.com.",
       ],
     },
   ],

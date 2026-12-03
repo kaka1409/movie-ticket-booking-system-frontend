@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -36,6 +37,7 @@ interface CancelFlow {
  * no amount.
  */
 export function useCancelFlow(): CancelFlow {
+  const router = useRouter();
   const { ticket } = useTicketDetail();
   const { token } = useAuth();
   const { translate } = useLocale();
@@ -57,6 +59,9 @@ export function useCancelFlow(): CancelFlow {
       );
       if (state.success) {
         setRefundAmount(state.data.refundAmount);
+        // The ticket moved buckets (and may now owe a refund) — drop the
+        // cached payloads so /tickets and the detail do not serve stale data.
+        router.refresh();
         setView("success");
         return;
       }

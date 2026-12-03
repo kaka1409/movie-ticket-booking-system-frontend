@@ -40,8 +40,8 @@ interface PriceBreakdownProps {
 /**
  * Shared price breakdown: seats grouped by type → snacks → payment + total.
  * Used by ticket detail, booking success/failure cards, transfer confirm and
- * both booking OrderSummary panels (previously ~50 duplicated lines each).
- * Total is formatted via `formatVND` — callers pass raw numbers only.
+ * both booking OrderSummary panels. Total is formatted via `formatVND` —
+ * callers pass raw numbers only.
  */
 export default function PriceBreakdown({
   seats,

@@ -6,6 +6,7 @@ import FormField from "@/components/ui/FormField";
 import FormActions from "@/components/ui/FormActions";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useProfileForm } from "@/features/profile/hooks/useProfileForm";
+import EmailVerificationStatus from "@/components/shared/profile/EmailVerificationStatus";
 
 export default function ProfileForm() {
   const { translate } = useLocale();
@@ -61,6 +62,7 @@ export default function ProfileForm() {
           <p className="mt-2 px-1 text-sm text-(--color-text-muted)">
             {translate("profile.edit.email_readonly")}
           </p>
+          <EmailVerificationStatus />
         </div>
 
         <FormField

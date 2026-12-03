@@ -82,6 +82,9 @@ export function useTransferPayment({
 
   const goToTicket = useCallback(() => {
     hasResolved.current = true;
+    // Ownership just moved (or a refund just landed) — drop cached payloads so
+    // the detail and /tickets list do not serve the pre-payment state.
+    router.refresh();
     router.replace(`/tickets/${ticketId}`);
   }, [router, ticketId]);
 

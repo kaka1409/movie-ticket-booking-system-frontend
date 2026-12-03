@@ -34,7 +34,12 @@ export function useTransferSubmit(): TransferSubmit {
   const [state, formAction, isPending] = useActionState(createTransferAction, initialState);
 
   useEffect(() => {
-    if (state.success) router.push(`/tickets/${ticket.id}`);
+    if (state.success) {
+      // The offer moved the ticket to processing — drop the cached /tickets
+      // payload so navigating back does not serve the pre-transfer list.
+      router.refresh();
+      router.push(`/tickets/${ticket.id}`);
+    }
   }, [state, router, ticket.id]);
 
   const error = state.success

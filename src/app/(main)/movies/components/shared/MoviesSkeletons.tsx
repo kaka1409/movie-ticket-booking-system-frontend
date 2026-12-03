@@ -59,13 +59,11 @@ export function DesktopMoviesSkeleton() {
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-2xl border border-(--color-border) bg-(--color-surface) p-5">
-              {/* Header row: the panel title with its Clear-all action. */}
               <div className="flex items-center gap-2">
                 <Skeleton className="h-4 w-4 shrink-0 rounded-sm" />
                 <Skeleton className="h-3.5 w-20 rounded-full" />
               </div>
 
-              {/* Two-up in the tablet band, one column beside the grid. */}
               <div className="mt-4 grid grid-cols-2 items-start gap-x-6 gap-y-4 border-t border-(--color-border) pt-4 lg:grid-cols-1">
                 {Array.from({ length: 6 }).map((_, index) => (
                   <div key={index} className="space-y-2">

@@ -139,7 +139,7 @@ export interface PastTicket {
  * mirrors the summary wire's `obligation` (backend decides membership).
  */
 export interface TicketObligation {
-  kind: "refund" | "transfer_payment";
+  kind: "refund" | "transfer_payment" | "transfer_offer";
   direction?: "sent" | "received";
   amount: number;
   refundStatus?: "pending" | "processing" | "failed";

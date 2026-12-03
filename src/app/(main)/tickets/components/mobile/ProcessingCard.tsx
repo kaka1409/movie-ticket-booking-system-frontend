@@ -6,12 +6,11 @@ import { CalendarDays, MapPin, UserCheck } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { ProcessingTicket } from "@/features/tickets/types";
 import ObligationBadge from "@/app/(main)/tickets/components/shared/ObligationBadge";
-import WithdrawOfferButton from "@/app/(main)/tickets/components/shared/WithdrawOfferButton";
 
 /**
  * Processing-tab card (mobile): same shell as PastCard, but the status chip is
- * the open money obligation — a refund in flight/failed or a transfer payment
- * the recipient has not made yet.
+ * the open obligation — a refund in flight/failed or a transfer offer/deal
+ * still in progress. Cancelling the offer lives on the ticket detail page.
  */
 export default function ProcessingCard({ ticket }: { ticket: ProcessingTicket }) {
   const { translate } = useLocale();
@@ -37,17 +36,17 @@ export default function ProcessingCard({ ticket }: { ticket: ProcessingTicket })
 
         <div className="">
           <p className="text-sm mb-0.5 font-light text-(--color-gold-light)">{ticket.format}</p>
-          <p className="flex items-center gap-1.5 text-xs text-(--color-text-secondary)">
+          <p className="flex items-center gap-1.5 text-xs text-(--color-text-primary)">
             <CalendarDays size={12} className="shrink-0 text-(--color-gold)" />
             {ticket.datetime}
           </p>
-          <p className="flex items-center gap-1.5 text-xs text-(--color-text-secondary)">
+          <p className="flex items-center gap-1.5 text-xs text-(--color-text-primary)">
             <MapPin size={12} className="shrink-0 text-(--color-gold)" />
             {ticket.cinema}
             {ticket.room ? ` · ${ticket.room}` : ""}
           </p>
           {isSent && (
-            <p className="flex items-center gap-1.5 text-xs text-(--color-text-secondary)">
+            <p className="flex items-center gap-1.5 text-xs text-(--color-text-primary)">
               <UserCheck size={12} className="shrink-0 text-(--color-gold)" />
               {translate("tickets.transfer.recipient_label")}:{" "}
               {transferProvenance?.counterpartyName}
@@ -55,12 +54,8 @@ export default function ProcessingCard({ ticket }: { ticket: ProcessingTicket })
           )}
         </div>
 
-        {ticket.obligation?.kind === "transfer_payment" && (
-          <WithdrawOfferButton ticketId={ticket.id} />
-        )}
-
         <div className="flex items-center justify-between">
-          <p className="text-sm font-light text-(--color-text-secondary)">
+          <p className="text-sm font-light text-(--color-text-primary)">
             {ticket.ticketCount}{" "}
             {ticket.ticketCount > 1 ? translate("common.tickets") : translate("common.ticket")}
           </p>

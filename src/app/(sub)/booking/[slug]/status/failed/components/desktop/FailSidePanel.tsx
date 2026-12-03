@@ -20,11 +20,11 @@ export default function FailSidePanel() {
   return (
     <Reveal as="aside" delay={500} className="space-y-4">
       <div className="space-y-3 rounded-2xl border border-(--color-border) bg-(--color-surface) p-6">
-        <Button icon={RefreshCw} onClick={() => router.push(`/booking/${slug}/payment`)}>
+        <Button size="md" icon={RefreshCw} onClick={() => router.push(`/booking/${slug}/payment`)}>
           {translate("booking.status.failed.retry")}
         </Button>
 
-        <Button variant="outline" icon={Home} href="/">
+        <Button variant="loadMore" size="md" icon={Home} href="/">
           {translate("booking.common.back_to_home")}
         </Button>
       </div>

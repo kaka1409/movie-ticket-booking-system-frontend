@@ -1,19 +1,19 @@
 import type { LegalDocument } from "../types";
 
-/** Chính sách bảo mật tiếng Việt — bản nháp, các trường pháp nhân là placeholder. */
+/** Chính sách bảo mật tiếng Việt của đồ án tốt nghiệp PrimeSeat. */
 export const PRIVACY_POLICY_VN: LegalDocument = {
   title: "Chính sách bảo mật",
   intro:
     "Chính sách bảo mật này giải thích cách PrimeSeat thu thập, sử dụng, lưu trữ và bảo vệ dữ liệu cá nhân của bạn khi sử dụng dịch vụ đặt vé xem phim. Vui lòng đọc kỹ trước khi tạo tài khoản hoặc đặt vé.",
-  effectiveDate: "21 tháng 1, 2026",
-  updatedDate: "21 tháng 11, 2026",
-  version: "1.0-draft",
+  effectiveDate: "2 tháng 12, 2026",
+  updatedDate: "2 tháng 12, 2026",
+  version: "1.0",
   sections: [
     {
       id: "introduction",
       title: "1. Giới thiệu và Bên kiểm soát dữ liệu",
       paragraphs: [
-        'PrimeSeat ("chúng tôi") vận hành nền tảng đặt vé xem phim. Bên kiểm soát dữ liệu chịu trách nhiệm về dữ liệu cá nhân của bạn là [CẦN BỔ SUNG: tên pháp nhân], có địa chỉ tại [CẦN BỔ SUNG: địa chỉ đăng ký]. Bạn có thể liên hệ bộ phận dữ liệu của chúng tôi tại [CẦN BỔ SUNG: email liên hệ bảo mật].',
+        'PrimeSeat ("chúng tôi") vận hành nền tảng đặt vé xem phim trong khuôn khổ đồ án tốt nghiệp. Bên kiểm soát dữ liệu chịu trách nhiệm về dữ liệu cá nhân của bạn là Đồ án tốt nghiệp PrimeSeat, có địa chỉ tại 20 Công Hòa, TP. Hồ Chí Minh, Việt Nam. Bạn có thể liên hệ bộ phận dữ liệu của chúng tôi tại primeseat.demo@gmail.com.',
         "Chính sách này áp dụng cho website và ứng dụng PrimeSeat, bất kể bạn truy cập bằng cách nào.",
       ],
     },
@@ -84,7 +84,7 @@ export const PRIVACY_POLICY_VN: LegalDocument = {
       id: "your-rights",
       title: "10. Quyền của bạn đối với dữ liệu",
       paragraphs: [
-        "Tùy theo pháp luật áp dụng (bao gồm khung bảo vệ dữ liệu cá nhân của Việt Nam), bạn có thể có quyền truy cập, chỉnh sửa, xóa hoặc hạn chế xử lý dữ liệu cá nhân, và phản đối một số hoạt động xử lý. Để thực hiện các quyền này, liên hệ [CẦN BỔ SUNG: email liên hệ bảo mật] hoặc qua [Trang Liên hệ](/contact).",
+        "Tùy theo pháp luật áp dụng (bao gồm khung bảo vệ dữ liệu cá nhân của Việt Nam), bạn có thể có quyền truy cập, chỉnh sửa, xóa hoặc hạn chế xử lý dữ liệu cá nhân, và phản đối một số hoạt động xử lý. Để thực hiện các quyền này, liên hệ primeseat.demo@gmail.com hoặc qua [Trang Liên hệ](/contact).",
       ],
     },
     {
@@ -105,7 +105,7 @@ export const PRIVACY_POLICY_VN: LegalDocument = {
       id: "contact",
       title: "13. Liên hệ và yêu cầu dữ liệu",
       paragraphs: [
-        "Với câu hỏi về bảo mật hoặc yêu cầu dữ liệu, liên hệ [CẦN BỔ SUNG: email liên hệ bảo mật]. Chúng tôi sẽ phản hồi trong thời hạn pháp luật yêu cầu.",
+        "Với câu hỏi về bảo mật hoặc yêu cầu dữ liệu, liên hệ primeseat.demo@gmail.com. Chúng tôi sẽ phản hồi trong thời hạn pháp luật yêu cầu.",
       ],
     },
   ],
