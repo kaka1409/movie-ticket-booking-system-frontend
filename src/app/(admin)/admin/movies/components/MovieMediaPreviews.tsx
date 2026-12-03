@@ -8,8 +8,10 @@ import { toTrailerEmbedUrl } from "@/features/movies/utils/trailer";
  * Live previews for the poster/trailer URL fields in `MovieFormFields`. Both
  * sit in a reserved `aspect-*` frame under their input: dashed placeholder
  * while the field is empty or invalid, the media itself once the URL parses.
- * The trailer iframe waits for a short debounce so a half-typed URL never
- * mounts a player.
+ * Both previews share `aspect-video` so the side-by-side cells are exactly
+ * level; the portrait poster is `object-cover`-cropped into the frame. The
+ * trailer iframe waits for a short debounce so a half-typed URL never mounts
+ * a player.
  */
 export function PosterPreview({ url }: { url: string }) {
   // The failed URL itself is the state, so editing the field clears the error
@@ -20,7 +22,7 @@ export function PosterPreview({ url }: { url: string }) {
   const hasError = failedUrl === trimmed;
 
   return (
-    <span className="relative mt-2 block aspect-[2/3] w-full max-w-44 overflow-hidden rounded-lg border border-(--color-border) bg-(--color-surface-2)">
+    <span className="relative mt-2 block aspect-video w-full overflow-hidden rounded-lg border border-(--color-border) bg-(--color-surface-2)">
       {trimmed === "" || !isHttpUrl ? (
         <Placeholder icon={trimmed === "" ? ImageIcon : ImageOff} />
       ) : hasError ? (

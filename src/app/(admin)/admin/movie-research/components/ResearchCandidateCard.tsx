@@ -16,6 +16,7 @@ const COLLAPSE_THRESHOLD = 220;
 export default function ResearchCandidateCard({
   candidate,
   actionsDisabled,
+  dropDelayMs,
   onReject,
   onImport,
   onReopen,
@@ -23,6 +24,8 @@ export default function ResearchCandidateCard({
 }: {
   candidate: MovieResearchCandidate;
   actionsDisabled: boolean;
+  /** Staggers the drop-in entrance; undefined renders the card static. */
+  dropDelayMs?: number;
   onReject: () => void;
   onImport: () => void;
   onReopen: () => void;
@@ -37,7 +40,12 @@ export default function ResearchCandidateCard({
   const review = candidate.aiReason ?? "";
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface)">
+    <article
+      className={`overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface) ${
+        dropDelayMs !== undefined ? "animate-drop-in" : ""
+      }`}
+      style={dropDelayMs !== undefined ? { animationDelay: `${dropDelayMs}ms` } : undefined}
+    >
       <div className="flex gap-4 p-4">
         {candidate.posterUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- external poster hosts are outside the next/image allowlist
@@ -106,7 +114,7 @@ export default function ResearchCandidateCard({
               </button>
               {isReviewExpanded && (
                 <div className="border-t border-(--color-gold)/15 px-3 pb-3 pt-2.5">
-                  <p className="text-sm text-white">{review}</p>
+                  <p className="text-sm text-(--color-text-primary)">{review}</p>
                   {candidate.aiConfidence !== null && (
                     <p className="mt-1.5 text-xs text-(--color-text-muted)">
                       {translate("admin.research.confidence")}: {candidate.aiConfidence}%
@@ -119,7 +127,7 @@ export default function ResearchCandidateCard({
           {candidate.synopsisVi && (
             <div>
               <p
-                className={`text-sm text-white ${isCollapsible && !isExpanded ? "line-clamp-4" : ""}`}
+                className={`text-sm text-(--color-text-primary) ${isCollapsible && !isExpanded ? "line-clamp-4" : ""}`}
               >
                 {synopsis}
               </p>

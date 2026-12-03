@@ -108,7 +108,7 @@ export default function ModelPicker({
                       <span className="block truncate text-sm font-medium text-(--color-text-primary)">
                         {model.name}
                       </span>
-                      <span className="block truncate text-2xs text-(--color-text-muted)">
+                      <span className="block truncate text-xs text-(--color-text-muted)">
                         {model.id}
                       </span>
                     </span>

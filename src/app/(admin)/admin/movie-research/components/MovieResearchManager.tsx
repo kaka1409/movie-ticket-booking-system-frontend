@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Pause, Play, Square } from "lucide-react";
+import { Clapperboard, Loader2, Pause, Play, Square } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -23,6 +23,7 @@ import {
 import { toUserFacingError } from "@/libs/utils";
 import ModelPicker from "./ModelPicker";
 import ResearchCandidateCard from "./ResearchCandidateCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 const ACTIVE_STATUSES = new Set(["running", "paused"]);
 
@@ -268,7 +269,7 @@ export default function MovieResearchManager({
           <div className="mt-4 space-y-1.5 text-xs text-(--color-text-muted)">
             <p className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-bold ${STATUS_BADGE_CLASS[latestRun.status] ?? "bg-(--color-surface-2) text-(--color-text-muted)"}`}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${STATUS_BADGE_CLASS[latestRun.status] ?? "bg-(--color-surface-2) text-(--color-text-muted)"}`}
               >
                 {latestRun.status === "running" && (
                   <Loader2 size={11} className="animate-spin" aria-hidden />
@@ -316,16 +317,19 @@ export default function MovieResearchManager({
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-(--color-border) p-10 text-center text-sm text-(--color-text-muted)">
-          {translate("admin.research.empty")}
+        <div className="rounded-2xl border border-(--color-border) bg-(--color-surface)">
+          <EmptyState icon={Clapperboard} title={translate("admin.research.empty")} />
         </div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
-          {visible.map((candidate) => (
+          {visible.map((candidate, index) => (
             <ResearchCandidateCard
               key={candidate.id}
               candidate={candidate}
               actionsDisabled={busy || !token}
+              // SSE-discovered cards mount one by one during a run; the
+              // staggered drop-in keeps a burst of arrivals readable.
+              dropDelayMs={isRunActive ? Math.min(index, 6) * 70 : undefined}
               onReject={() =>
                 execute(() => updateMovieResearchCandidateAction(token!, candidate.id, "rejected"))
               }

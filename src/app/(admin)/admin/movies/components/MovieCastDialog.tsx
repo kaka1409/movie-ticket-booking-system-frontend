@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Pencil, Search, Trash2, UserRound, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -47,6 +48,7 @@ export default function MovieCastDialog({
   const { translate } = useLocale();
   const { token } = useAuth();
   const { notify } = useToast();
+  const router = useRouter();
 
   const [castItems, setCastItems] = useState<AdminMovieCastItem[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -177,6 +179,7 @@ export default function MovieCastDialog({
       setValues(EMPTY_FORM);
       setEditingCastId(null);
       await reloadCast();
+      router.refresh();
     });
   };
 
@@ -198,6 +201,7 @@ export default function MovieCastDialog({
         setValues(EMPTY_FORM);
       }
       await reloadCast();
+      router.refresh();
     });
   };
 
@@ -229,7 +233,7 @@ export default function MovieCastDialog({
               editingCastId === castItem.castId ? "bg-(--color-gold)/10" : ""
             }`}
           >
-            <span className="w-6 shrink-0 text-center text-2xs font-bold text-(--color-text-muted) tabular-nums">
+            <span className="w-6 shrink-0 text-center text-xs font-bold text-(--color-text-muted) tabular-nums">
               {castItem.sortOrder}
             </span>
 
