@@ -28,7 +28,7 @@ export default function KpiRangeFilter({ selectedRange, onRangeChange }: KpiRang
             type="button"
             onClick={() => onRangeChange(rangeOption)}
             aria-pressed={isActive}
-            className={`cursor-pointer rounded-md px-2 py-0.5 text-3xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded-md px-2 py-0.5 text-xs font-semibold transition-colors ${
               isActive
                 ? "bg-(--color-surface) text-(--color-text-primary) shadow-sm"
                 : "text-(--color-text-muted) hover:text-(--color-text-primary)"

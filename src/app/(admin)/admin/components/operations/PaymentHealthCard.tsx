@@ -32,21 +32,22 @@ export default function PaymentHealthCard({ health }: PaymentHealthCardProps) {
       {health.demoMode && (
         <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-(--color-warning)/30 bg-(--color-warning)/10 px-3.5 py-2.5">
           <FlaskConical size={15} aria-hidden className="shrink-0 text-(--color-warning)" />
-          <p className="text-2xs font-medium text-(--color-warning)">
+          <p className="text-xs font-medium text-(--color-warning)">
             {translate("admin.dashboard.payment_demo_banner")}
           </p>
         </div>
       )}
 
-      <div className="mt-4 grid flex-1 grid-cols-1 content-start gap-2.5 lg:grid-cols-2">
+      <div className="mt-4 flex flex-1 flex-col content-start gap-2">
         {health.methods.map((method) => {
           const sellable = method.isActive && method.adapterEnabled;
           const label = locale === "vn" && method.nameVi ? method.nameVi : method.nameEn;
+          const { success, failed, pending, expired, revenue } = method.stats;
 
           return (
             <div
               key={method.id}
-              className="flex flex-col justify-between rounded-xl border border-(--color-border)/60 bg-(--color-surface-2)/30 p-3.5 transition-colors hover:bg-(--color-surface-2)/50"
+              className="flex flex-col justify-between rounded-xl border border-(--color-border)/60 bg-(--color-surface-2)/30 p-3.5 transition-colors hover:border-(--color-text-primary)/50 hover:bg-(--color-surface-2)/50"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -54,10 +55,10 @@ export default function PaymentHealthCard({ health }: PaymentHealthCardProps) {
                     {label}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-3xs font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                       sellable
                         ? "bg-(--color-success)/15 text-(--color-success)"
-                        : "bg-(--color-surface-2) text-(--color-text-muted)"
+                        : "bg-(--color-warning)/15 text-(--color-warning)"
                     }`}
                   >
                     {sellable
@@ -67,26 +68,26 @@ export default function PaymentHealthCard({ health }: PaymentHealthCardProps) {
                 </div>
 
                 <span className="font-mono text-xs font-black text-(--color-text-primary) tabular-nums">
-                  {formatVND(method.stats.revenue, locale)}
+                  {formatVND(revenue, locale)}
                 </span>
               </div>
 
-              <div className="mt-3 flex items-center gap-4 border-t border-(--color-border)/30 pt-2 font-mono text-3xs tabular-nums text-(--color-text-muted)">
+              <div className="mt-3 flex items-center gap-4 border-t border-(--color-border)/30 pt-2 font-mono text-xs tabular-nums text-(--color-text-muted)">
                 <span className="text-(--color-success) font-semibold">
-                  {method.stats.success} {translate("admin.dashboard.payment_stat_success")}
+                  {success} {translate("admin.dashboard.payment_stat_success")}
                 </span>
                 <span
-                  className={method.stats.failed > 0 ? "text-(--color-danger) font-semibold" : ""}
+                  className={failed > 0 ? "text-(--color-danger) font-semibold" : ""}
                 >
-                  {method.stats.failed} {translate("admin.dashboard.payment_stat_failed")}
+                  {failed} {translate("admin.dashboard.payment_stat_failed")}
                 </span>
                 <span
-                  className={method.stats.pending > 0 ? "text-(--color-warning) font-semibold" : ""}
+                  className={pending > 0 ? "text-(--color-warning) font-semibold" : ""}
                 >
-                  {method.stats.pending} {translate("admin.dashboard.payment_stat_pending")}
+                  {pending} {translate("admin.dashboard.payment_stat_pending")}
                 </span>
                 <span>
-                  {method.stats.expired} {translate("admin.dashboard.payment_stat_expired")}
+                  {expired} {translate("admin.dashboard.payment_stat_expired")}
                 </span>
               </div>
             </div>

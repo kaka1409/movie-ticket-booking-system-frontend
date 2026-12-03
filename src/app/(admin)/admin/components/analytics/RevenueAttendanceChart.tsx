@@ -175,7 +175,7 @@ export default function RevenueAttendanceChart({
         <h2 className="text-sm font-bold text-(--color-text-primary)">
           {translate("admin.dashboard.chart_revenue_attendance_title")}
         </h2>
-        <p className="text-2xs text-(--color-text-muted)">
+        <p className="text-xs text-(--color-text-muted)">
           {translate("admin.dashboard.chart_revenue_attendance_subtitle")}
         </p>
       </div>
@@ -184,7 +184,7 @@ export default function RevenueAttendanceChart({
         {hasData ? (
           <Chart type="bar" data={chartData} options={chartOptions} />
         ) : (
-          <p className="flex h-full items-center justify-center text-2xs text-(--color-text-muted)">
+          <p className="flex h-full items-center justify-center text-xs text-(--color-text-muted)">
             {translate("admin.dashboard.no_data")}
           </p>
         )}

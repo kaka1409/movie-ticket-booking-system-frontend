@@ -10,8 +10,6 @@ interface AdminCardHeaderProps {
   subtitleKey?: string;
   /** Optional count/summary rendered beside the title (e.g. "[3 pending]"). */
   badge?: ReactNode;
-  /** Renders a pulsing dot before the title — marks live/streaming widgets. */
-  pulse?: boolean;
   /** Standard gold "view all" link; omit when the widget has no destination. */
   actionHref?: string;
   actionLabelKey?: string;
@@ -27,7 +25,6 @@ export default function AdminCardHeader({
   titleKey,
   subtitleKey,
   badge,
-  pulse = false,
   actionHref,
   actionLabelKey,
   action,
@@ -37,19 +34,13 @@ export default function AdminCardHeader({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
-        {pulse && (
-          <span className="relative flex h-2 w-2 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--color-success) opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-(--color-success)" />
-          </span>
-        )}
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-lg font-bold text-(--color-text-primary)">
             <span className="truncate">{translate(titleKey)}</span>
             {badge}
           </h2>
           {subtitleKey && (
-            <p className="truncate text-3xs text-(--color-text-muted)">{translate(subtitleKey)}</p>
+            <p className="truncate text-xs text-(--color-text-muted)">{translate(subtitleKey)}</p>
           )}
         </div>
       </div>
@@ -59,7 +50,7 @@ export default function AdminCardHeader({
           <Link
             href={actionHref}
             prefetch={false}
-            className="group inline-flex shrink-0 items-center gap-1 font-mono text-3xs font-bold text-(--color-gold) transition-colors hover:text-(--color-gold-light)"
+            className="group inline-flex shrink-0 items-center gap-1 font-mono text-xs font-bold text-(--color-gold) transition-colors hover:text-(--color-gold-light)"
           >
             <span>{translate(actionLabelKey)}</span>
             <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />

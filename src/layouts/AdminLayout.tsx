@@ -31,6 +31,7 @@ import { ADMIN_SIDEBAR_COLLAPSED_PX, ADMIN_SIDEBAR_EXPANDED_PX } from "@/feature
 import { useAdminTheme } from "@/features/admin/hooks/useAdminTheme";
 import type { AdminSidebarMode, AdminTheme } from "@/features/admin/types";
 import Avatar, { DEFAULT_AVATAR_SRC } from "@/components/ui/Avatar";
+import Collapse from "@/components/ui/Collapse";
 import Dropdown from "@/components/ui/Dropdown";
 import AuthenticatingPanel from "@/components/shared/AuthenticatingPanel";
 import LoginPrompt from "@/components/shared/LoginPrompt";
@@ -298,25 +299,27 @@ function AdminNav({
 }) {
   const pathname = usePathname();
   const { translate } = useLocale();
+  // Session-only: the layout survives client-side navigation, and a reload
+  // returning to the default expanded rail beats a localStorage flash.
+  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
+
+  const toggleNavGroup = useCallback((labelKey: string) => {
+    setCollapsedGroups((current) => {
+      const next = new Set(current);
+      if (next.has(labelKey)) next.delete(labelKey);
+      else next.add(labelKey);
+      return next;
+    });
+  }, []);
 
   return (
     <nav
       aria-label={translate("admin.nav.label")}
       className="min-h-0 flex-1 overflow-y-auto px-2 py-3"
     >
-      {ADMIN_NAV_GROUPS.map((group) => (
-        <div key={group.labelKey} className="mb-3 last:mb-0">
-          {isCollapsed ? (
-            <div aria-hidden className="mx-auto mb-1.5 h-px w-8 bg-(--color-border)" />
-          ) : (
-            <p
-              aria-hidden
-              className="px-2.5 pb-1 text-3xs font-bold tracking-[0.18em] text-(--color-text-muted) uppercase"
-            >
-              {translate(group.labelKey)}
-            </p>
-          )}
-
+      {ADMIN_NAV_GROUPS.map((group) => {
+        const isGroupCollapsed = collapsedGroups.has(group.labelKey);
+        const items = (
           <ul>
             {group.items.map((item) => {
               const isActive = isAdminNavActive(item.href, pathname);
@@ -355,8 +358,36 @@ function AdminNav({
               );
             })}
           </ul>
-        </div>
-      ))}
+        );
+
+        return (
+          <div key={group.labelKey} className="mb-3 last:mb-0">
+            {isCollapsed ? (
+              <div aria-hidden className="mx-auto mb-1.5 h-px w-8 bg-(--color-border)" />
+            ) : (
+              <button
+                type="button"
+                onClick={() => toggleNavGroup(group.labelKey)}
+                aria-expanded={!isGroupCollapsed}
+                className="group mb-1 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 pb-1 text-left transition-colors hover:text-(--color-text-primary)"
+              >
+                <span className="text-3xs font-bold tracking-[0.18em] text-(--color-text-muted) uppercase transition-colors group-hover:text-(--color-text-primary)">
+                  {translate(group.labelKey)}
+                </span>
+                <ChevronDown
+                  size={12}
+                  aria-hidden
+                  className={`shrink-0 text-(--color-text-muted) transition-transform duration-200 ${
+                    isGroupCollapsed ? "" : "rotate-180"
+                  }`}
+                />
+              </button>
+            )}
+
+            {isCollapsed ? items : <Collapse open={!isGroupCollapsed}>{items}</Collapse>}
+          </div>
+        );
+      })}
     </nav>
   );
 }

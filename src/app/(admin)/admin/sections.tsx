@@ -36,20 +36,20 @@ export async function KpiSection() {
 }
 
 /** Top box office leaderboard for the last 30 days. */
-export async function TopMoviesSection() {
+export async function TopMoviesSection({ embedded = false }: { embedded?: boolean } = {}) {
   const locale = await getRequestLocale();
   const result = await getAdminDashboardTopMovies(locale);
   if (isUnauthorizedResult(result)) return null;
   if ("error" in result) return <AdminDataError error={result.error} />;
-  return <TopBoxOfficeTable movies={result.data} />;
+  return <TopBoxOfficeTable movies={result.data} embedded={embedded} />;
 }
 
 /** Live showtimes monitor: today's screens with fill and check-in progress. */
-export async function LiveShowtimesSection() {
+export async function LiveShowtimesSection({ embedded = false }: { embedded?: boolean } = {}) {
   const result = await getAdminDashboardLiveShowtimes();
   if (isUnauthorizedResult(result)) return null;
   if ("error" in result) return <AdminDataError error={result.error} />;
-  return <LiveShowtimesMonitor showtimes={result.data} />;
+  return <LiveShowtimesMonitor showtimes={result.data} embedded={embedded} />;
 }
 
 /** Recent bookings feed, labelled through the payment-method catalog. */

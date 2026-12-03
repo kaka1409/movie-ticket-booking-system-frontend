@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, CreditCard, ListChecks, RotateCcw, ShieldBan, Ticket } from "lucide-react";
+import {
+  CheckCircle2,
+  CreditCard,
+  ListChecks,
+  RotateCcw,
+  ShieldBan,
+  Ticket,
+  TriangleAlert,
+} from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { AdminActionQueue } from "@/features/admin/types";
 import { PRESS_SOFT_CLASS } from "@/libs/press";
@@ -88,17 +96,18 @@ export default function ActionQueueCard({ queue }: ActionQueueCardProps) {
   return (
     <section
       aria-label={translate("admin.dashboard.action_queue_title")}
-      className="rounded-2xl bg-(--color-warning-solid) p-4 shadow-(--shadow-card)"
+      className="rounded-2xl border border-(--color-warning)/30 bg-(--color-warning)/10 p-4 shadow-(--shadow-card) transition-colors hover:border-(--color-text-primary)/50"
     >
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
         <div className="shrink-0 xl:w-64">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-(--color-text-primary)">
+            <TriangleAlert size={18} className="shrink-0 text-(--color-warning)" aria-hidden />
             <span className="truncate">{translate("admin.dashboard.action_queue_title")}</span>
-            <span className="font-mono text-2xs font-bold text-white/80">
-              [{total} {translate("admin.dashboard.action_queue_pending_suffix")}]
+            <span className="rounded-full bg-(--color-warning)/15 px-2 py-0.5 font-mono text-xs font-bold text-(--color-warning) tabular-nums">
+              {total}
             </span>
           </h2>
-          <p className="mt-0.5 truncate text-3xs text-white/70">
+          <p className="mt-0.5 truncate text-xs text-(--color-text-muted)">
             {translate("admin.dashboard.action_queue_subtitle")}
           </p>
         </div>
@@ -108,24 +117,29 @@ export default function ActionQueueCard({ queue }: ActionQueueCardProps) {
             const count = queue[item.key];
             const Icon = item.icon;
             const hasPending = count > 0;
+            // Urgent queues (money stuck) read danger, plain pending reads
+            // warning, empty reads muted — the strip itself stays one surface.
+            const accentClass = !hasPending
+              ? "text-(--color-text-muted)"
+              : item.isUrgent
+                ? "text-(--color-danger)"
+                : "text-(--color-warning)";
 
             return (
               <Link
                 key={item.key}
                 href={item.href}
-                className={`group flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors ${PRESS_SOFT_CLASS} ${
-                  hasPending
-                    ? item.isUrgent
-                      ? "border-white/30 bg-white/20 hover:bg-white/30"
-                      : "border-white/20 bg-white/10 hover:bg-white/20"
-                    : "border-white/10 bg-white/5 opacity-50 hover:opacity-80"
+                className={`group flex items-center gap-2 rounded-lg border border-(--color-border)/60 bg-(--color-surface)/70 px-2.5 py-2 transition-colors hover:border-(--color-text-primary)/50 hover:bg-(--color-surface) ${PRESS_SOFT_CLASS} ${
+                  hasPending ? "" : "opacity-60"
                 }`}
               >
-                <Icon size={15} className="shrink-0 text-white/80" aria-hidden />
-                <span className="font-mono text-sm font-black tracking-tight text-white tabular-nums">
+                <Icon size={15} className={`shrink-0 ${accentClass}`} aria-hidden />
+                <span
+                  className={`font-mono text-sm font-black tracking-tight tabular-nums ${accentClass}`}
+                >
                   {count}
                 </span>
-                <span className="min-w-0 truncate text-3xs font-medium text-white/75">
+                <span className="min-w-0 truncate text-xs font-medium text-(--color-text-primary)">
                   {translate(item.labelKey)}
                 </span>
               </Link>

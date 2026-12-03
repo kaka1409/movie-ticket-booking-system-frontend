@@ -165,7 +165,7 @@ function OccupancyGauge({ metricWindow }: { metricWindow: KpiWindow }) {
       datasets: [
         {
           data: [ratePercent, Math.max(0, 100 - ratePercent)],
-          backgroundColor: [palette.purple, palette.surfaceTrack],
+          backgroundColor: [palette.gold, palette.surfaceTrack],
           borderWidth: 0,
           circumference: 180,
           rotation: -90,
@@ -194,7 +194,7 @@ function OccupancyGauge({ metricWindow }: { metricWindow: KpiWindow }) {
           <span className="text-3xl font-extrabold tracking-tight text-(--color-text-primary)">
             {ratePercent}%
           </span>
-          <span className="mt-0.5 text-2xs font-medium text-(--color-text-muted)">
+          <span className="mt-0.5 text-xs font-medium text-(--color-text-muted)">
             {occupancy.bookedSeats.toLocaleString(toLocaleTag(locale))} /{" "}
             {occupancy.totalSeats.toLocaleString(toLocaleTag(locale))}{" "}
             {translate("admin.dashboard.seats_suffix")}
@@ -236,14 +236,19 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
           <h3 className="text-sm font-bold text-(--color-text-primary)">
             {translate(metricDef.titleKey)}
           </h3>
-          <span className="text-2xs text-(--color-text-muted)">
+          <span className="text-xs text-(--color-text-muted)">
             {translate(`admin.dashboard.range_${range}`)}
           </span>
         </div>
 
         <div className="flex items-baseline gap-2.5">
           <span className="text-xl font-bold tracking-tight text-(--color-text-primary)">
-            {formatKpiValue(metric, metricWindow, locale, translate("admin.dashboard.tickets_suffix"))}
+            {formatKpiValue(
+              metric,
+              metricWindow,
+              locale,
+              translate("admin.dashboard.tickets_suffix"),
+            )}
           </span>
           {growth.percent !== null && (
             <span
@@ -262,7 +267,7 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
                 {growth.percent > 0 ? "+" : ""}
                 {growth.percent}%
               </span>
-              <span className="hidden text-2xs font-normal text-(--color-text-muted) sm:inline">
+              <span className="hidden text-xs font-normal text-(--color-text-muted) sm:inline">
                 {translate(growth.vsKey)}
               </span>
             </span>
@@ -284,7 +289,7 @@ export default function KpiDetailChart({ kpi, metric, range }: KpiDetailChartPro
             />
           )
         ) : (
-          <p className="flex h-full items-center justify-center text-2xs text-(--color-text-muted)">
+          <p className="flex h-full items-center justify-center text-xs text-(--color-text-muted)">
             {translate("admin.dashboard.no_data")}
           </p>
         )}

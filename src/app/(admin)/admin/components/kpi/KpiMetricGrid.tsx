@@ -95,19 +95,15 @@ export default function KpiMetricGrid({
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: palette[metric.paletteKey] }}
-                    aria-hidden
-                  />
-                  <span className="text-2xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-(--color-gold)" aria-hidden />
+                  <span className="text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
                     {translate(metric.titleKey)}
                   </span>
                 </div>
 
                 {growth.percent !== null && (
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-3xs font-bold tabular-nums ${
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-xs font-bold tabular-nums ${
                       growth.percent >= 0
                         ? "bg-(--color-success)/10 text-(--color-success)"
                         : "bg-(--color-danger)/10 text-(--color-danger)"
@@ -133,7 +129,7 @@ export default function KpiMetricGrid({
 
                 {isOccupancy ? (
                   <div className="mt-2.5">
-                    <div className="flex items-center justify-between text-3xs text-(--color-text-muted)">
+                    <div className="flex items-center justify-between text-xs text-(--color-text-muted)">
                       <span>
                         {metricWindow.bookedSeats} / {metricWindow.totalSeats} {seatsSuffix}
                       </span>
@@ -152,9 +148,9 @@ export default function KpiMetricGrid({
                   <>
                     <KpiSparkline
                       values={metricWindow.series.map((point) => point.value)}
-                      color={palette[metric.paletteKey]}
+                      color={palette.gold}
                     />
-                    <p className="mt-1 text-3xs text-(--color-text-muted)">
+                    <p className="mt-1 text-xs text-(--color-text-muted)">
                       {translate("admin.dashboard.vs_previous_period")}
                     </p>
                   </>
@@ -184,12 +180,12 @@ export default function KpiMetricGrid({
               }`}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="truncate text-3xs font-semibold uppercase tracking-wider text-(--color-text-muted)">
+                <span className="truncate text-xs font-semibold uppercase tracking-wider text-(--color-text-muted)">
                   {translate(metric.titleKey)}
                 </span>
                 {growth.percent !== null && (
                   <span
-                    className={`font-mono text-3xs font-bold tabular-nums ${
+                    className={`font-mono text-xs font-bold tabular-nums ${
                       growth.percent >= 0 ? "text-(--color-success)" : "text-(--color-danger)"
                     }`}
                   >

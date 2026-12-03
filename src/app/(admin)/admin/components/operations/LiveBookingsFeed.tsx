@@ -1,14 +1,14 @@
 "use client";
 
-import { CreditCard } from "lucide-react";
+import { CreditCard, Ticket } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { formatCalendarDate } from "@/libs/date";
 import { formatVND } from "@/libs/utils";
 import { formatRelativeTime } from "@/libs/date";
 import type { AdminLiveBookingItem, AdminPaymentMethod } from "@/features/admin/types";
-import AdminAvatar from "../shared/AdminAvatar";
 import AdminPoster from "../shared/AdminPoster";
 import AdminCardHeader from "../shared/AdminCardHeader";
+import EmptyState from "@/components/ui/EmptyState";
 
 interface LiveBookingsFeedProps {
   bookings: AdminLiveBookingItem[];
@@ -26,7 +26,7 @@ function paymentMethodLabel(
 }
 
 /**
- * Real-time transaction ticker detailing recent bookings, payment channels, and ticket orders.
+ * Latest bookings: customer, movie, payment channel and amount per order.
  */
 export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBookingsFeedProps) {
   const { locale, translate } = useLocale();
@@ -34,7 +34,6 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
   return (
     <div className="flex h-full flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-5 shadow-(--shadow-card) transition-colors hover:border-(--color-text-primary)/50">
       <AdminCardHeader
-        pulse
         titleKey="admin.dashboard.live_bookings_title"
         subtitleKey="admin.dashboard.live_bookings_subtitle"
         actionHref="/admin/transactions"
@@ -42,9 +41,12 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
       />
 
       {bookings.length === 0 ? (
-        <p className="mt-4 flex-1 rounded-xl border border-dashed border-(--color-border) px-4 py-8 text-center text-xs text-(--color-text-muted)">
-          {translate("admin.dashboard.empty_bookings")}
-        </p>
+        <div className="mt-4 flex flex-1 flex-col">
+          <EmptyState
+            icon={Ticket}
+            title={translate("admin.dashboard.empty_bookings")}
+          />
+        </div>
       ) : (
         <div className="mt-4 flex-1 space-y-2.5">
           {bookings.map((booking) => (
@@ -54,11 +56,6 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
-                  <AdminAvatar
-                    name={booking.customerName}
-                    avatarUrl={booking.customerAvatarUrl}
-                    size={22}
-                  />
                   <span className="font-mono text-xs font-bold text-(--color-gold)">
                     #{booking.bookingCode}
                   </span>
@@ -66,23 +63,23 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
                     {booking.customerName}
                   </span>
                 </div>
-                <span className="shrink-0 font-mono text-3xs text-(--color-text-muted)">
+                <span className="shrink-0 font-mono text-xs text-(--color-text-muted)">
                   {formatRelativeTime(booking.createdAt, locale)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2 text-2xs text-(--color-text-secondary)">
+              <div className="flex items-center justify-between gap-2 text-xs text-(--color-text-secondary)">
                 <span className="flex min-w-0 items-center gap-2">
                   <AdminPoster
                     src={booking.moviePosterUrl}
                     alt={booking.movieTitle}
-                    className="h-8 w-6 shrink-0 rounded object-cover shadow-sm"
+                    className="h-9 aspect-[3/2] shrink-0 rounded object-cover shadow-sm"
                   />
                   <span className="truncate font-medium text-(--color-text-primary)">
                     {booking.movieTitle}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-3xs tabular-nums text-(--color-text-muted)">
+                <span className="shrink-0 font-mono text-xs tabular-nums text-(--color-text-muted)">
                   {booking.seatCount} {translate("admin.dashboard.seats_suffix")}
                   {booking.comboCount > 0 &&
                     ` + ${booking.comboCount} ${translate("admin.dashboard.combo_suffix")}`}
@@ -90,7 +87,7 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
               </div>
 
               <div className="flex items-center justify-between pt-1 border-t border-(--color-border)/30">
-                <div className="flex items-center gap-1.5 text-3xs text-(--color-text-muted)">
+                <div className="flex items-center gap-1.5 text-xs text-(--color-text-muted)">
                   <CreditCard size={11} aria-hidden />
                   <span className="truncate">
                     {booking.paymentMethod
@@ -108,7 +105,7 @@ export default function LiveBookingsFeed({ bookings, paymentMethods }: LiveBooki
                     {formatVND(booking.totalAmount, locale)}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-3xs font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                       booking.status === "paid"
                         ? "bg-(--color-success)/15 text-(--color-success)"
                         : booking.status === "cancelled"
