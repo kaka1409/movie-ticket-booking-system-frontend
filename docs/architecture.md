@@ -6,7 +6,7 @@
   - `(main)/` — home, movies list, tickets listing (protected), profile (protected)
   - `(blank)/` — `movies/[slug]` (full-screen pages, no header/nav, public)
   - `(sub)/` — ALL routes are protected (requires authentication): notifications, `tickets/[id]`, `tickets/[id]/cancel`, `tickets/[id]/transfer`, `tickets/[id]/modify`, `booking/[slug]/*`, `profile/edit`, `profile/password`, `profile/reviews`, `profile/wishlist`
-  - `(auth)/` — login, register, forgot-password (placeholder — the BE reset endpoint does not exist yet)
+  - `(auth)/` — login, register, forgot-password, reset-password, verify-email
 - `(main)/page.tsx` re-exports `./home/page.tsx`.
 - **Layout chain**: root layout (`DeviceProvider` → `AuthProvider` → `WishlistProvider`) → each group wraps `LayoutProvider(layout="main"|"auth"|"sub"|"blank")`. Each layout type has its own `index.tsx` that uses `useDevice()` hook (`matchMedia`) to switch between mobile/desktop variants. Protected routes use `ProtectedRoute` wrapper (page-level for `(main)/tickets` and `(main)/profile`, layout-level for `(sub)/`).
 - **Layout structure** (`src/layouts/`):

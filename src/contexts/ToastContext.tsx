@@ -62,8 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [dismiss],
   );
 
-  // Every notify() used to re-render all ~40 consumers — memoize so unrelated
-  // renders upstream don't cascade through the toast tree either.
+  // Memoize so a notify() re-render doesn't cascade through every consumer.
   const value = useMemo(() => ({ toasts, notify, dismiss }), [toasts, notify, dismiss]);
 
   return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;

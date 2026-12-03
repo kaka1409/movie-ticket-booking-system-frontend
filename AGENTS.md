@@ -7,12 +7,14 @@ pnpm dev           # dev server on :3000 (compiles new routes on demand)
 pnpm build         # production build - needs the backend on :8080
 pnpm lint          # ESLint flat config (next/core-web-vitals + typescript)
 pnpm typecheck     # tsc --noEmit
-pnpm verify        # lint + typecheck + format:check - run before handing work over
+pnpm test          # Vitest unit/component suite (tests/unit/**, ~5s)
+pnpm test:watch    # Vitest watch mode
+pnpm verify        # lint + typecheck + format:check + test - run before handing work over
 pnpm verify:prod   # verify + build (needs the backend on :8080 and no dev server)
 pnpm format        # Prettier write (printWidth 100, double quotes)
 ```
 
-No test runner: `tests/{unit,integration,e2e}/` are empty. Agent never commits.
+Tests: Vitest + jsdom + Testing Library, config in `vitest.config.ts`, setup in `tests/setup.ts`. Specs mirror `src/` under `tests/unit/`; `tests/integration`/`tests/e2e` are reserved. Server actions, `api.ts` fetchers and `server-only` modules are out of scope. Agent never commits.
 
 Never run `pnpm build` while `pnpm dev` is running: both write `.next`, and Next writes `.next/dev/types/routes.d.ts` non-atomically, so the build's type check can read a torn file. `tsconfig.json` excludes `.next/dev` for that reason - that directory is dev-only generated state, never a typecheck input.
 
