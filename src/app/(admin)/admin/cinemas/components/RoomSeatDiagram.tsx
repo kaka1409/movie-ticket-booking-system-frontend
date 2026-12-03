@@ -30,12 +30,18 @@ interface DisplayCell {
   /** Seat number for singles, `start-end` range for a SweetBox pair cell. */
   label: string;
   title: string;
+  /** First seat number covered — grid column when the layout has gaps. */
+  col: number;
+  /** Seat columns the cell spans (SweetBox pairs cover two). */
+  span: number;
 }
 
 interface DisplayRow {
   label: string;
   left: DisplayCell[];
   right: DisplayCell[];
+  /** Aisle boundary for gap-preserving layouts; absent = legacy packed rows. */
+  aisle?: { after: number; columns: number };
 }
 
 /**
@@ -55,6 +61,8 @@ function segmentToCells(rowLabel: string, segment: AdminSeatLayoutSegment): Disp
         kind,
         label: range,
         title: `${rowLabel}(${range}) · ${segment.seatTypeName}`,
+        col: segment.start,
+        span: segment.end - segment.start + 1,
       },
     ];
   }
@@ -66,6 +74,8 @@ function segmentToCells(rowLabel: string, segment: AdminSeatLayoutSegment): Disp
       kind,
       label: String(seat),
       title: `${rowLabel}${seat} · ${segment.seatTypeName}`,
+      col: seat,
+      span: 1,
     });
   }
   return cells;
@@ -78,6 +88,37 @@ function toHalfRows(segmentCells: DisplayCell[][]): [DisplayCell[], DisplayCell[
   }
   const middle = Math.ceil(segmentCells.length / 2);
   return [segmentCells.slice(0, middle).flat(), segmentCells.slice(middle).flat()];
+}
+
+/**
+ * Aisle-aware split for layouts saved with `seatColumnCount`: cells carry real
+ * seat numbers, so `col <= after` is left of the gutter and gaps never become
+ * cells — the CSS grid below renders them as empty columns.
+ */
+function toAisleHalfRows(
+  segmentCells: DisplayCell[][],
+  after: number,
+): [DisplayCell[], DisplayCell[]] {
+  const cells = segmentCells.flat().sort((a, b) => a.col - b.col);
+  return [cells.filter((cell) => cell.col <= after), cells.filter((cell) => cell.col > after)];
+}
+
+/** Track width = the diagram cells' fixed `w-14`; gap matches `gap-1.5`. */
+const DIAGRAM_TRACK_PX = 56;
+const DIAGRAM_GRID_GAP_PX = 6;
+
+/** Local track indexes (1..span) no cell covers — painted as ghost placeholders. */
+function ghostTracks(cells: DisplayCell[], span: number, colBase: number): number[] {
+  const covered = new Set<number>();
+  for (const cell of cells) {
+    const start = cell.col - colBase;
+    for (let offset = 0; offset < cell.span; offset += 1) covered.add(start + offset);
+  }
+  const tracks: number[] = [];
+  for (let track = 1; track <= span; track += 1) {
+    if (!covered.has(track)) tracks.push(track);
+  }
+  return tracks;
 }
 
 /**
@@ -161,10 +202,18 @@ export default function RoomSeatDiagram({
   const diagramRows = useMemo<DisplayRow[]>(() => {
     if (!layout) return [];
 
+    const columnCount = layout.seatColumnCount;
+    const aisle =
+      typeof columnCount === "number" && columnCount > 0
+        ? { after: Math.ceil(columnCount / 2), columns: columnCount }
+        : null;
+
     return layout.rows.map((row) => {
       const segmentCells = row.segments.map((segment) => segmentToCells(row.rowLabel, segment));
-      const [left, right] = toHalfRows(segmentCells);
-      return { label: row.rowLabel, left, right };
+      const [left, right] = aisle
+        ? toAisleHalfRows(segmentCells, aisle.after)
+        : toHalfRows(segmentCells);
+      return { label: row.rowLabel, left, right, ...(aisle ? { aisle } : {}) };
     });
   }, [layout]);
 
@@ -207,7 +256,7 @@ export default function RoomSeatDiagram({
       ) : (
         <div className="overflow-x-auto overscroll-x-contain p-4 scrollbar-hide">
           <div className="mx-auto mb-5 flex max-w-2xl flex-col items-center gap-1.5">
-            <span className="text-2xs font-bold tracking-[0.2em] text-(--color-gold) uppercase">
+            <span className="text-xs font-bold tracking-[0.2em] text-(--color-gold) uppercase">
               {translate("admin.seatLayout.screen")}
             </span>
             <svg width={300} height={24} viewBox="0 0 300 24" fill="none" aria-hidden>
@@ -217,39 +266,70 @@ export default function RoomSeatDiagram({
 
           <div className="mx-auto max-w-3xl">
             <div className="inline-flex flex-col justify-center gap-2 w-full">
-              {diagramRows.map((row) => (
-                <div key={row.label} className="flex items-center gap-1 justify-between">
-                  <span className="w-5 shrink-0 text-center text-xs font-bold text-(--color-text-muted)">
-                    {row.label}
+              {diagramRows.map((row) => {
+                const renderCell = (cell: DisplayCell) => (
+                  <span
+                    key={cell.key}
+                    title={cell.title}
+                    className={`flex items-center justify-center select-none ${ADMIN_SEAT_KIND_CELL_CLASS[cell.kind]}`}
+                  >
+                    {cell.label}
                   </span>
-                  <div className="flex gap-1.5">
-                    {row.left.map((cell) => (
-                      <span
-                        key={cell.key}
-                        title={cell.title}
-                        className={`flex items-center justify-center select-none ${ADMIN_SEAT_KIND_CELL_CLASS[cell.kind]}`}
-                      >
-                        {cell.label}
-                      </span>
-                    ))}
+                );
+
+                const renderHalf = (cells: DisplayCell[], span: number, colBase: number) =>
+                  row.aisle ? (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: `repeat(${span}, ${DIAGRAM_TRACK_PX}px)`,
+                        columnGap: `${DIAGRAM_GRID_GAP_PX}px`,
+                        justifyItems: "center",
+                      }}
+                    >
+                      {cells.map((cell) => (
+                        <div
+                          key={cell.key}
+                          style={{
+                            gridColumn: `${cell.col - colBase} / span ${cell.span}`,
+                          }}
+                        >
+                          {renderCell(cell)}
+                        </div>
+                      ))}
+                      {ghostTracks(cells, span, colBase).map((track) => (
+                        <div
+                          key={`gap-${track}`}
+                          aria-hidden
+                          style={{ gridColumn: `${track} / span 1` }}
+                          className="flex h-14 w-14 items-center justify-center rounded-sm border border-dashed border-(--color-border)/60 text-[11px] font-bold text-(--color-text-muted)/50"
+                        >
+                          {track + colBase}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex gap-1.5">{cells.map(renderCell)}</div>
+                  );
+
+                return (
+                  <div key={row.label} className="flex items-center gap-1 justify-between">
+                    <span className="w-5 shrink-0 text-center text-xs font-bold text-(--color-text-muted)">
+                      {row.label}
+                    </span>
+                    {row.aisle
+                      ? renderHalf(row.left, row.aisle.after, 0)
+                      : renderHalf(row.left, 0, 0)}
+                    <div className="w-3 shrink-0" />
+                    {row.aisle
+                      ? renderHalf(row.right, row.aisle.columns - row.aisle.after, row.aisle.after)
+                      : renderHalf(row.right, 0, 0)}
+                    <span className="w-5 shrink-0 text-center text-xs font-bold text-(--color-text-muted)">
+                      {row.label}
+                    </span>
                   </div>
-                  <div className="w-3 shrink-0" />
-                  <div className="flex gap-1.5">
-                    {row.right.map((cell) => (
-                      <span
-                        key={cell.key}
-                        title={cell.title}
-                        className={`flex items-center justify-center select-none ${ADMIN_SEAT_KIND_CELL_CLASS[cell.kind]}`}
-                      >
-                        {cell.label}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="w-5 shrink-0 text-center text-xs font-bold text-(--color-text-muted)">
-                    {row.label}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

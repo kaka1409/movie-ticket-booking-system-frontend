@@ -46,6 +46,11 @@ export interface AdminSeatLayout {
   id: string;
   name: string;
   nameVi: string | null;
+  /**
+   * Editor grid width in seat columns (aisle gutter excluded); `null` = legacy
+   * layout saved before gap preservation — seat numbers were compacted then.
+   */
+  seatColumnCount?: number | null;
   cinemaId: string;
   cinemaName: string;
   rows: AdminSeatLayoutRow[];
@@ -79,4 +84,6 @@ export interface AdminSeatLayoutRowInput {
 
 export interface AdminSeatLayoutInput {
   rows?: AdminSeatLayoutRowInput[];
+  /** Grid width the segments were painted against; gaps are column positions. */
+  seatColumnCount?: number | null;
 }

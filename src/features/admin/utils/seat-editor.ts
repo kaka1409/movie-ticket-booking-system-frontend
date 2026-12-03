@@ -1,17 +1,20 @@
 import type { AdminSeatLayoutInput, AdminSeatLayoutRowInput, AdminSeatType } from "../types";
 import { seatKindOfTypeName, type AdminSeatKind } from "./seat-kind";
 
-/** One physical seat inside a packed editor row. */
+/** One physical seat inside a grid editor row. */
 export interface EditorSeat {
   id: string;
   typeId: string;
 }
 
-/** A packed row: `seats[i]` is seat number `i + 1` once saved. */
+/**
+ * A grid editor row: `seats[i]` is grid column `i` → seat number `i + 1` once
+ * saved, `null` = unpainted column that persists as a gap between segments.
+ */
 export interface EditorRow {
   id: string;
   label: string;
-  seats: EditorSeat[];
+  seats: (EditorSeat | null)[];
 }
 
 export interface SeatEditorMaps {
@@ -46,7 +49,7 @@ function createEditorSeat(typeId: string): EditorSeat {
   return { id: createEditorId(), typeId };
 }
 
-function createEditorRow(label: string, seats: EditorSeat[] = []): EditorRow {
+function createEditorRow(label: string, seats: (EditorSeat | null)[] = []): EditorRow {
   return { id: createEditorId(), label, seats };
 }
 
@@ -54,7 +57,11 @@ export function seatKindOfTypeId(typeId: string, maps: SeatEditorMaps): AdminSea
   return maps.kindById.get(typeId) ?? "available";
 }
 
-/** Packed rows → backend segment payload, with client-side rule checks. */
+/**
+ * Grid editor rows → backend segment payload, with client-side rule checks.
+ * Seat numbers are grid positions (column + 1), never compacted: a `null` cell
+ * splits a same-type run into two segments, which is how aisle gaps persist.
+ */
 export function buildSeatLayoutPayload(
   rows: EditorRow[],
   maps: SeatEditorMaps,
@@ -64,7 +71,7 @@ export function buildSeatLayoutPayload(
 
   for (const row of rows) {
     const label = row.label.trim();
-    const hasSeats = row.seats.length > 0;
+    const hasSeats = row.seats.some((seat) => seat !== null);
 
     if (!label) {
       if (hasSeats) return { ok: false, error: "row_label_required" };
@@ -85,38 +92,51 @@ export function buildSeatLayoutPayload(
     if (!hasSeats) continue;
 
     const segments: NonNullable<AdminSeatLayoutRowInput["segments"]> = [];
-    let seatIndex = 0;
+    // Seat numbers 1..aisleAfter sit left of the center aisle; a SweetBox pair
+    // may never straddle it (same boundary the painter pairs within).
+    const aisleAfter = Math.ceil(row.seats.length / 2);
+    let col = 0;
 
-    while (seatIndex < row.seats.length) {
-      const typeId = row.seats[seatIndex].typeId;
-      let runEnd = seatIndex + 1;
-      while (runEnd < row.seats.length && row.seats[runEnd].typeId === typeId) {
+    while (col < row.seats.length) {
+      const seat = row.seats[col];
+      if (!seat) {
+        col += 1;
+        continue;
+      }
+      const typeId = seat.typeId;
+      let runEnd = col + 1;
+      while (runEnd < row.seats.length && row.seats[runEnd]?.typeId === typeId) {
         runEnd += 1;
       }
 
-      const runLength = runEnd - seatIndex;
+      const runLength = runEnd - col;
       const kind = seatKindOfTypeId(typeId, maps);
 
       if (kind === "sweetbox") {
         if (runLength % 2 !== 0) {
           return { ok: false, error: "sweetbox_pair" };
         }
-        for (let pairStart = seatIndex; pairStart < runEnd; pairStart += 2) {
+        for (let pairCol = col; pairCol < runEnd; pairCol += 2) {
+          // Pair covers seat numbers pairCol+1 and pairCol+2; straddling the
+          // aisle means the first seat IS the last left-half number.
+          if (pairCol + 1 === aisleAfter) {
+            return { ok: false, error: "sweetbox_pair" };
+          }
           segments.push({
-            start: pairStart + 1,
-            end: pairStart + 2,
+            start: pairCol + 1,
+            end: pairCol + 2,
             seatTypeId: typeId,
           });
         }
       } else {
         segments.push({
-          start: seatIndex + 1,
+          start: col + 1,
           end: runEnd,
           seatTypeId: typeId,
         });
       }
 
-      seatIndex = runEnd;
+      col = runEnd;
     }
 
     if (segments.length > MAX_SEGMENTS_PER_ROW) {
@@ -147,8 +167,8 @@ export function mapsFromSeatTypes(seatTypes: AdminSeatType[]): SeatEditorMaps {
 }
 
 /* ── Grid painter adapter ──────────────────────────────────────────────
- * The editor paints a fixed rows×cols grid; on save the painted cells are
- * compacted into packed `EditorRow`s so seat numbers stay contiguous.
+ * The editor paints a fixed rows×cols grid; seat number = column + 1, so
+ * unpainted columns persist as gaps — nothing is compacted on save.
  */
 
 export type EditorGrid = Map<string, string>;
@@ -157,10 +177,19 @@ export function gridKey(row: number, col: number): string {
   return `${row}:${col}`;
 }
 
-/** Column pair a SweetBox seat occupies: even cols pair right, odd pair left. */
+/**
+ * Column pair a SweetBox seat occupies. Pairs are aligned inside each aisle
+ * half (left = cols `0..middle-1`, right = `middle..colCount-1`,
+ * `middle = ceil(colCount / 2)`), so a pair can never straddle the gutter.
+ * A half with an odd column count leaves its trailing column unpaired —
+ * painting it yields a lone cell the payload validation rejects.
+ */
 function sweetBoxPairColumns(col: number, colCount: number): number[] {
-  const partner = col % 2 === 0 ? col + 1 : col - 1;
-  return partner >= 0 && partner < colCount ? [col, partner] : [col];
+  const middle = Math.ceil(colCount / 2);
+  const halfStart = col < middle ? 0 : middle;
+  const halfEnd = col < middle ? middle : colCount;
+  const partner = (col - halfStart) % 2 === 0 ? col + 1 : col - 1;
+  return partner >= halfStart && partner < halfEnd ? [col, partner] : [col];
 }
 
 function gridCellKind(typeId: string | undefined, maps: SeatEditorMaps) {
@@ -220,7 +249,7 @@ export function applyBrushToGrid(
   return next;
 }
 
-/** Painted grid → packed editor rows (painted columns become seats 1..n). */
+/** Painted grid → grid editor rows; unpainted columns stay `null` (gaps). */
 export function gridToEditorRows(
   cells: EditorGrid,
   rowCount: number,
@@ -230,10 +259,10 @@ export function gridToEditorRows(
   const rows: EditorRow[] = [];
 
   for (let row = 0; row < rowCount; row += 1) {
-    const seats: EditorSeat[] = [];
+    const seats: (EditorSeat | null)[] = [];
     for (let col = 0; col < colCount; col += 1) {
       const typeId = cells.get(gridKey(row, col));
-      if (typeId) seats.push(createEditorSeat(typeId));
+      seats.push(typeId ? createEditorSeat(typeId) : null);
     }
     rows.push(createEditorRow(rowLabels[row] ?? "", seats));
   }

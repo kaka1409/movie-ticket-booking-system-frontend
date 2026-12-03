@@ -10,6 +10,14 @@ interface AdaptedSeatMap {
   holdTtlSeconds: number;
 }
 
+/** Aisle boundary derived from the room's persisted grid width. */
+interface SeatAisle {
+  /** Last seat number rendered left of the aisle: `ceil(columns / 2)`. */
+  after: number;
+  /** Total seat columns across both halves. */
+  columns: number;
+}
+
 function toSeat(cell: SeatMapCell): Seat {
   return {
     col: cell.col,
@@ -36,21 +44,44 @@ function toHalfSegments(segments: SeatMapCell[][]): [Seat[], Seat[]] {
   return [segments.slice(0, middle).flat().map(toSeat), segments.slice(middle).flat().map(toSeat)];
 }
 
-function toRow(row: SeatMapRow): SeatRow {
-  const [left, right] = toHalfSegments(row.segments);
-  return { label: row.label, segments: [left, right] };
+/**
+ * Aisle-aware split for gap-preserving layouts: seat numbers are grid columns,
+ * so `col <= aisleAfter` is left of the gutter and everything else right —
+ * gaps simply never appear as cells. Each half sorts by `col` so segment order
+ * from the backend cannot scramble the grid.
+ */
+function toAisleHalfSegments(segments: SeatMapCell[][], aisle: SeatAisle): [Seat[], Seat[]] {
+  const cells = segments.flat();
+  const left = cells.filter((cell) => cell.col <= aisle.after).sort((a, b) => a.col - b.col);
+  const right = cells.filter((cell) => cell.col > aisle.after).sort((a, b) => a.col - b.col);
+  return [left.map(toSeat), right.map(toSeat)];
+}
+
+function toRow(row: SeatMapRow, aisle: SeatAisle | null): SeatRow {
+  const [left, right] = aisle
+    ? toAisleHalfSegments(row.segments, aisle)
+    : toHalfSegments(row.segments);
+  return { label: row.label, segments: [left, right], ...(aisle ? { aisle } : {}) };
 }
 
 /**
  * Adapt `GET /seats` (contract §4.1) to the FE grid types:
  * - `kind: "standard"` → `"available"` (`SeatKind` vocabulary)
  * - every row normalized to exactly two half-row segments for `SeatGrid`
+ * - `seatColumnCount` present → aisle-aware halves with gaps preserved;
+ *   absent/null → legacy fold-by-count (pre-gap layouts)
  * - `seatPrices.standard` → `seatPrices.available`
  * - per-cell `seatIds` + `price` ride along for totals and `POST /bookings`
  */
 export function adaptSeatMap(response: SeatMapResponse): AdaptedSeatMap {
+  const columnCount = response.seatColumnCount;
+  const aisle: SeatAisle | null =
+    typeof columnCount === "number" && Number.isInteger(columnCount) && columnCount > 0
+      ? { after: Math.ceil(columnCount / 2), columns: columnCount }
+      : null;
+
   return {
-    rows: response.rows.map(toRow),
+    rows: response.rows.map((row) => toRow(row, aisle)),
     seatPrices: {
       available: response.seatPrices.standard,
       vip: response.seatPrices.vip,

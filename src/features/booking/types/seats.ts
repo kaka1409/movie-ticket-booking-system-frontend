@@ -17,6 +17,12 @@ export interface Seat {
 export interface SeatRow {
   label: string;
   segments: Seat[][];
+  /**
+   * Aisle-aware layout (set when the room persisted `seatColumnCount`):
+   * `after` = last seat number left of the aisle (`ceil(columns / 2)`),
+   * `columns` = total grid width. Absent = legacy layout, rendered packed.
+   */
+  aisle?: { after: number; columns: number };
 }
 
 export interface SeatPrice {

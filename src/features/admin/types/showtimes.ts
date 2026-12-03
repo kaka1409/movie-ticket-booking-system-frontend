@@ -134,6 +134,8 @@ export interface AdminShowtimeSeats {
   showtimeId: string;
   roomName: string;
   roomNameVi: string | null;
+  /** Room grid width; `null`/absent = legacy layout — render packed. */
+  seatColumnCount?: number | null;
   rows: AdminSeatRow[];
 }
 

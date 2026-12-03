@@ -121,24 +121,106 @@ export default function ShowtimeDetailDrawer({
           )}
           {seats && (
             <div className="space-y-1.5">
-              {seats.rows.map((row) => (
-                <div key={row.label} className="flex items-center gap-1.5">
-                  <span className="w-6 shrink-0 text-center text-[10px] font-bold text-(--color-text-muted)">
-                    {row.label}
+              {seats.rows.map((row) => {
+                // Gap-preserving layouts carry the room's grid width: seat
+                // numbers ARE columns, so unpainted positions render as ghost
+                // tracks. The aisle splits the grid at ceil(columns/2) exactly
+                // like SeatGrid/RoomSeatDiagram so every screen lines up.
+                // Legacy rooms keep the packed row.
+                const columnCount = seats.seatColumnCount;
+                const hasGrid =
+                  typeof columnCount === "number" &&
+                  Number.isInteger(columnCount) &&
+                  columnCount > 0;
+                const aisleAfter = hasGrid ? Math.ceil(columnCount / 2) : 0;
+
+                const renderSeat = (seat: (typeof row.seats)[number]) => (
+                  <span
+                    key={seat.id}
+                    title={`${seat.label} · ${seat.status}`}
+                    className={`flex h-6 w-6 items-center justify-center rounded border text-[9px] font-bold ${SEAT_COLORS[seat.status]}`}
+                  >
+                    {seat.seatNumber}
                   </span>
-                  <div className="flex flex-wrap gap-1">
-                    {row.seats.map((seat) => (
-                      <span
-                        key={seat.id}
-                        title={`${seat.label} · ${seat.status}`}
-                        className={`flex h-6 w-6 items-center justify-center rounded border text-[9px] font-bold ${SEAT_COLORS[seat.status]}`}
-                      >
-                        {seat.seatNumber}
-                      </span>
-                    ))}
+                );
+
+                const renderGridHalf = (
+                  halfSeats: typeof row.seats,
+                  span: number,
+                  colBase: number,
+                ) => {
+                  const covered = new Set(halfSeats.map((seat) => seat.seatNumber - colBase));
+                  const ghosts = Array.from({ length: span }, (_, index) => index + 1).filter(
+                    (track) => !covered.has(track),
+                  );
+                  return (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: `repeat(${span}, 24px)`,
+                        columnGap: "4px",
+                      }}
+                    >
+                      {halfSeats.map((seat) => (
+                        <span
+                          key={seat.id}
+                          title={`${seat.label} · ${seat.status}`}
+                          style={{ gridColumn: seat.seatNumber - colBase }}
+                        >
+                          {renderSeat(seat)}
+                        </span>
+                      ))}
+                      {ghosts.map((track) => (
+                        <span
+                          key={`gap-${track}`}
+                          aria-hidden
+                          style={{ gridColumn: track }}
+                          className="flex h-6 w-6 items-center justify-center rounded border border-dashed border-(--color-border)/60 text-[8px] font-bold text-(--color-text-muted)/50"
+                        >
+                          {track + colBase}
+                        </span>
+                      ))}
+                    </div>
+                  );
+                };
+
+                return (
+                  <div key={row.label} className="flex items-center gap-1.5">
+                    <span className="w-6 shrink-0 text-center text-[10px] font-bold text-(--color-text-muted)">
+                      {row.label}
+                    </span>
+                    <div className="min-w-0 flex-1 overflow-x-auto">
+                      {hasGrid ? (
+                        <div className="flex w-max items-center">
+                          {renderGridHalf(
+                            row.seats.filter((seat) => seat.seatNumber <= aisleAfter),
+                            aisleAfter,
+                            0,
+                          )}
+                          <div className="w-2 shrink-0" />
+                          {renderGridHalf(
+                            row.seats.filter((seat) => seat.seatNumber > aisleAfter),
+                            columnCount - aisleAfter,
+                            aisleAfter,
+                          )}
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-1">
+                          {row.seats.map((seat) => (
+                            <span
+                              key={seat.id}
+                              title={`${seat.label} · ${seat.status}`}
+                              className={`flex h-6 w-6 items-center justify-center rounded border text-[9px] font-bold ${SEAT_COLORS[seat.status]}`}
+                            >
+                              {seat.seatNumber}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               <div className="mt-3 flex flex-wrap gap-3 text-[10px] text-(--color-text-muted)">
                 {(["free", "held", "booked", "checked_in"] as const).map((status) => (
                   <span key={status} className="flex items-center gap-1">

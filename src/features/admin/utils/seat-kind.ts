@@ -27,10 +27,12 @@ export const ADMIN_SEAT_KIND_SWATCH_CLASS: Record<AdminSeatKind, string> = {
   sweetbox: "bg-pink-500",
 };
 
-/** Square fill for grid-painter cells — same kind colours, fixed geometry. */
+/** Square fill for grid-painter cells — same kind colours, fixed geometry.
+ *  The grid container is already `surface-2`, so the standard fill leans on
+ *  the brand gold tint to stay visible against it. */
 export const ADMIN_SEAT_KIND_GRID_CLASS: Record<AdminSeatKind, string> = {
   available:
-    "h-11 w-11 rounded-sm border border-(--color-border) bg-(--color-surface-2) text-[11px] font-bold text-(--color-text-secondary)",
+    "h-11 w-11 rounded-sm border border-(--color-gold)/40 bg-(--color-gold)/10 text-[11px] font-bold text-(--color-gold)",
   vip: "h-11 w-11 rounded-sm bg-amber-700 text-[11px] font-bold text-white",
   sweetbox: "h-11 w-11 rounded-sm bg-pink-500 text-[11px] font-bold text-white",
 };

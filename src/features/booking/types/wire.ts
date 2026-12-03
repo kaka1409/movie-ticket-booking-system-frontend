@@ -23,6 +23,8 @@ export interface SeatMapRow {
 export interface SeatMapResponse {
   showtimeId: string;
   rows: SeatMapRow[];
+  /** Room grid width in seat columns; null/absent = legacy compacted layout. */
+  seatColumnCount?: number | null;
   seatPrices: { standard: number; vip: number; sweetbox: number };
   maxSeatsPerBooking: number;
   holdTtlSeconds: number;

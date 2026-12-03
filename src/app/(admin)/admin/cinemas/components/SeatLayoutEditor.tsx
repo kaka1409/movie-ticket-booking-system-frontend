@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Eraser } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -63,6 +63,35 @@ function clampGridSize(value: number, max: number): number {
   return Math.min(Math.max(Number.isFinite(value) ? value : 1, 1), max);
 }
 
+/** First unused spreadsheet label at/after `startIndex` (case-insensitive). */
+function freeRowLabel(used: Set<string>, startIndex: number): string {
+  let index = startIndex;
+  let label = toRowLabel(index);
+  while (used.has(label.toUpperCase())) {
+    index += 1;
+    label = toRowLabel(index);
+  }
+  used.add(label.toUpperCase());
+  return label;
+}
+
+/**
+ * Fill blank/missing labels up to `rowCount` without colliding with the kept
+ * ones — stored labels like `A,C,E,F,G` must not regenerate `F,G` on spare rows.
+ */
+function padRowLabels(labels: string[], rowCount: number): string[] {
+  const padded = labels.slice(0, rowCount);
+  while (padded.length < rowCount) padded.push("");
+  const used = new Set(
+    padded.map((label) => label.trim().toUpperCase()).filter(Boolean),
+  );
+  for (let index = 0; index < rowCount; index += 1) {
+    if (padded[index]?.trim()) continue;
+    padded[index] = freeRowLabel(used, index);
+  }
+  return padded;
+}
+
 /** Drop painted cells that fall outside a shrunken grid. */
 function pruneGrid(cells: EditorGrid, rowCount: number, colCount: number): EditorGrid {
   const next = new Map<string, string>();
@@ -76,8 +105,9 @@ function pruneGrid(cells: EditorGrid, rowCount: number, colCount: number): Edito
 /**
  * Visual seat-map painter: a fixed rows×cols grid where click or drag fills
  * cells with the selected type (eraser removes). SweetBox paints its aligned
- * column pair so no lone SweetBox seat can be produced. On save the painted
- * cells are compacted into packed rows → backend segments.
+ * column pair inside one aisle half so no lone SweetBox seat can be produced.
+ * Seat number = column + 1 — unpainted columns persist as gaps on save, and
+ * the grid width travels as `seatColumnCount` so consumers can place the aisle.
  */
 export default function SeatLayoutEditor({
   isOpen,
@@ -126,13 +156,16 @@ export default function SeatLayoutEditor({
 
   const isLoading = isOpen && seatTypes === null && loadError === null;
 
-  /** Stored segments → grid cells; segment seat numbers become grid columns. */
+  /** Stored segments → grid cells; seat numbers ARE grid columns (gaps kept). */
   function hydrateFromLayout(types: AdminSeatType[], layout: AdminSeatLayout | null) {
     const layoutRows = layout?.rows ?? [];
     const maxSegmentEnd = Math.max(
       DEFAULT_COLS,
       ...layoutRows.flatMap((row) => row.segments.map((segment) => segment.end)),
     );
+    // A layout saved with gap preservation carries its grid width; older
+    // layouts only know their widest segment, which is the same thing there.
+    const storedColumnCount = layout?.seatColumnCount ?? null;
 
     const nextCells: EditorGrid = new Map();
     layoutRows.forEach((layoutRow, rowIndex) => {
@@ -143,9 +176,18 @@ export default function SeatLayoutEditor({
       }
     });
 
-    setRowCount(Math.max(DEFAULT_ROWS, layoutRows.length));
-    setColCount(maxSegmentEnd);
-    setRowLabels(layoutRows.map((layoutRow) => layoutRow.rowLabel));
+    // Exact fit on reopen — spare phantom rows used to inherit colliding
+    // fallback labels (`A,C,E,F,G` + rowCount 8 regenerated `F`,`G`).
+    const nextRowCount = layoutRows.length > 0 ? layoutRows.length : DEFAULT_ROWS;
+    setRowCount(nextRowCount);
+    // Never narrower than the widest painted segment — guards corrupt data.
+    setColCount(Math.max(storedColumnCount ?? 0, maxSegmentEnd));
+    setRowLabels(
+      padRowLabels(
+        layoutRows.map((layoutRow) => layoutRow.rowLabel),
+        nextRowCount,
+      ),
+    );
     setCells(nextCells);
     setBrushId(types[0]?.id ?? null);
   }
@@ -227,6 +269,7 @@ export default function SeatLayoutEditor({
     setRowCount(rows);
     setColCount(cols);
     setCells((current) => pruneGrid(current, rows, cols));
+    setRowLabels((current) => padRowLabels(current, rows));
   };
 
   const updateRowLabel = (rowIndex: number, label: string) => {
@@ -241,14 +284,12 @@ export default function SeatLayoutEditor({
     setCells(new Map());
   };
 
-  /* ── save: painted grid → packed segments ─────────────────────── */
+  /* ── save: painted grid → positioned segments ──────────────────── */
 
   const handleSubmit = () => {
     if (!token || !room) return;
 
-    const resolvedLabels = Array.from({ length: rowCount }, (_, row) =>
-      rowLabels[row]?.trim() ? rowLabels[row].trim() : toRowLabel(row),
-    );
+    const resolvedLabels = padRowLabels(rowLabels, rowCount);
     const editorRows = gridToEditorRows(cells, rowCount, colCount, resolvedLabels);
     const result = buildSeatLayoutPayload(editorRows, maps);
 
@@ -258,7 +299,10 @@ export default function SeatLayoutEditor({
     }
 
     startTransition(async () => {
-      const actionResult = await setRoomSeatLayoutAction(token, room.id, result.payload);
+      const actionResult = await setRoomSeatLayoutAction(token, room.id, {
+        ...result.payload,
+        seatColumnCount: colCount,
+      });
 
       if (!actionResult.success) {
         setSubmitError(
@@ -390,7 +434,7 @@ export default function SeatLayoutEditor({
 
           <div className="select-none overflow-x-auto overscroll-x-contain rounded-xl border border-(--color-border) bg-(--color-surface-2) p-3 scrollbar-hide">
             <div className="mx-auto mb-4 flex max-w-2xl flex-col items-center gap-1.5">
-              <span className="text-2xs font-bold tracking-[0.2em] text-(--color-gold) uppercase">
+              <span className="text-xs font-bold tracking-[0.2em] text-(--color-gold) uppercase">
                 {translate("admin.seatLayout.screen")}
               </span>
               <svg width={300} height={24} viewBox="0 0 300 24" fill="none" aria-hidden>
@@ -435,6 +479,58 @@ export default function SeatLayoutEditor({
                   );
                 };
 
+                /* A complete aligned SweetBox pair renders as the one wide
+                   cell the viewers draw (`4-5`), so the painter previews the
+                   saved layout 1:1. The 92px width = two w-11 cells + gap-1,
+                   keeping every following column on its exact grid position. */
+                const renderHalfCells = (halfCols: number[], halfStart: number) => {
+                  const items: ReactNode[] = [];
+                  for (let index = 0; index < halfCols.length; index += 1) {
+                    const col = halfCols[index];
+                    const typeId = cells.get(gridKey(row, col));
+                    const partnerCol = col + 1;
+                    const partnerTypeId = cells.get(gridKey(row, partnerCol));
+                    const isSweetBoxPair =
+                      typeId !== undefined &&
+                      seatKindOfTypeId(typeId, maps) === "sweetbox" &&
+                      (col - halfStart) % 2 === 0 &&
+                      halfCols[index + 1] === partnerCol &&
+                      partnerTypeId !== undefined &&
+                      seatKindOfTypeId(partnerTypeId, maps) === "sweetbox";
+
+                    if (isSweetBoxPair) {
+                      items.push(
+                        <button
+                          key={`pair-${col}`}
+                          type="button"
+                          onPointerDown={(event) => {
+                            event.preventDefault();
+                            startPaint(row, col);
+                          }}
+                          onPointerEnter={() => {
+                            if (isPaintingRef.current) paintAt(row, col);
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              paintAt(row, col);
+                            }
+                          }}
+                          title={`${toRowLabel(row)}(${col + 1}-${col + 2}) · ${seatTypeNameById(typeId, maps)}`}
+                          className="flex h-11 w-[92px] shrink-0 items-center justify-center rounded-sm bg-pink-500 text-[11px] font-bold tracking-wide text-white transition active:scale-[0.95]"
+                        >
+                          {`${col + 1}-${col + 2}`}
+                        </button>,
+                      );
+                      index += 1;
+                      continue;
+                    }
+
+                    items.push(renderCell(col));
+                  }
+                  return items;
+                };
+
                 return (
                   <div key={row} className="flex w-max min-w-full items-center gap-1.5">
                     <input
@@ -448,9 +544,14 @@ export default function SeatLayoutEditor({
                       aria-label={translate("admin.seatLayout.row_label")}
                       className={`${GRID_INPUT_CLASS} h-8 w-12 shrink-0 px-1.5 text-center text-[11px] font-bold uppercase`}
                     />
-                    <div className="flex shrink-0 gap-1">{leftCols.map(renderCell)}</div>
+                    <div className="flex shrink-0 gap-1">{renderHalfCells(leftCols, 0)}</div>
                     <div className="w-3 shrink-0" />
-                    <div className="flex shrink-0 gap-1">{rightCols.map(renderCell)}</div>
+                    <div className="flex shrink-0 gap-1">
+                      {renderHalfCells(rightCols, middle)}
+                    </div>
+                    <span className="w-8 shrink-0 text-center text-[11px] font-bold text-(--color-text-muted)">
+                      {rowLabels[row] ?? toRowLabel(row)}
+                    </span>
                   </div>
                 );
               })}
