@@ -24,12 +24,16 @@ export default function CinemaCard({
   cinema,
   selectedCinemaId,
   selectedTime,
+  selectedShowtimeId,
   onSelect,
   userCoordinates,
 }: {
   cinema: Cinema;
   selectedCinemaId: string | null;
   selectedTime: string;
+  /** Slot identity when the caller tracks it — two rooms can share a start
+      time, so the id wins over the time string whenever both sides have one. */
+  selectedShowtimeId?: string | null;
   userCoordinates?: Coordinates | null;
   onSelect: (
     cinemaId: string,
@@ -106,7 +110,11 @@ export default function CinemaCard({
               </p>
               <div className="flex flex-wrap gap-2">
                 {showtimes.map(({ id, time, available, room, date }) => {
-                  const isTimeActive = isActive && selectedTime === time;
+                  const isTimeActive =
+                    isActive &&
+                    (id && selectedShowtimeId
+                      ? id === selectedShowtimeId
+                      : selectedTime === time);
                   return (
                     <button
                       type="button"

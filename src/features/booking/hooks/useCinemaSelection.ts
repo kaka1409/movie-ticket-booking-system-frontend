@@ -13,6 +13,9 @@ interface CinemaSelectionResult {
   filteredCinemas: Cinema[];
   selectedCinemaId: string | null;
   selectedTime: string;
+  /** Draft's resolved showtime id — distinguishes same-time slots in
+      different rooms, which `selectedTime` alone cannot. */
+  selectedShowtimeId: string;
   /** Same cinema + time toggles the slot off; otherwise the slot is written into the draft. */
   handleSelect: (
     nextCinemaId: string,
@@ -27,7 +30,7 @@ interface CinemaSelectionResult {
  * booking draft, so both surfaces observe the same selection.
  */
 export function useCinemaSelection(allCinemas: Cinema[]): CinemaSelectionResult {
-  const { cinemaQuery, setCinemaQuery, cinemaId, time, date, setCinema, clearCinemaSlot } =
+  const { cinemaQuery, setCinemaQuery, cinemaId, time, date, showtimeId, setCinema, clearCinemaSlot } =
     useBooking();
 
   const filteredCinemas = useMemo(
@@ -40,14 +43,17 @@ export function useCinemaSelection(allCinemas: Cinema[]): CinemaSelectionResult 
     [allCinemas, cinemaQuery],
   );
 
-  /* Same cinema + time = toggle off; otherwise write the slot into the draft
-     (room/showtime id resolved against this cinema's slots). */
+  /* Same slot = toggle off; same cinema + time but a DIFFERENT showtime id is
+     a different room's session — switch to it, never clear. Ids only veto the
+     toggle when both sides carry one. */
   const handleSelect = (
     nextCinemaId: string,
     nextTime: string,
     meta?: { room?: string; date?: string; showtimeId?: string },
   ) => {
-    if (cinemaId === nextCinemaId && time === nextTime) {
+    const clickedId = meta?.showtimeId ?? "";
+    const idsConflict = clickedId !== "" && showtimeId !== "" && clickedId !== showtimeId;
+    if (cinemaId === nextCinemaId && time === nextTime && !idsConflict) {
       clearCinemaSlot();
       return;
     }
@@ -64,6 +70,7 @@ export function useCinemaSelection(allCinemas: Cinema[]): CinemaSelectionResult 
     filteredCinemas,
     selectedCinemaId: cinemaId,
     selectedTime: time,
+    selectedShowtimeId: showtimeId,
     handleSelect,
   };
 }

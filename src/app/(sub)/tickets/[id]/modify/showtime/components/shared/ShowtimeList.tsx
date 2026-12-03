@@ -123,6 +123,7 @@ export default function ShowtimeList() {
             cinema={cinema}
             selectedCinemaId={selectedCinemaId}
             selectedTime={selectedTime}
+            selectedShowtimeId={selectedShowtime?.showtimeId ?? null}
             onSelect={handleSelect}
           />
         ))}

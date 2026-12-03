@@ -11,8 +11,15 @@ import type { Cinema } from "@/features/booking/types";
 export default function CinemaList({ cinemas }: { cinemas: Cinema[] }) {
   const { translate } = useLocale();
   const { userCoordinates, status, retry } = useUserLocation();
-  const { query, setQuery, filteredCinemas, selectedCinemaId, selectedTime, handleSelect } =
-    useCinemaSelection(cinemas);
+  const {
+    query,
+    setQuery,
+    filteredCinemas,
+    selectedCinemaId,
+    selectedTime,
+    selectedShowtimeId,
+    handleSelect,
+  } = useCinemaSelection(cinemas);
 
   if (filteredCinemas.length === 0) {
     return (
@@ -74,6 +81,7 @@ export default function CinemaList({ cinemas }: { cinemas: Cinema[] }) {
           cinema={cinema}
           selectedCinemaId={selectedCinemaId}
           selectedTime={selectedTime}
+          selectedShowtimeId={selectedShowtimeId}
           onSelect={handleSelect}
           userCoordinates={userCoordinates}
         />
