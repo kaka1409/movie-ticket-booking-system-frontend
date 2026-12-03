@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
-import { useToast } from "@/contexts/ToastContext";
-import { buildLoginUrl } from "../utils";
 import { registerAction } from "../action";
 import { createRegisterSchema } from "../schema";
 import { fieldErrorsFromDetails } from "@/libs/api-contract";
@@ -32,24 +29,24 @@ export interface RegisterFormController {
   termsError?: string;
   /** Server-side failure message (email taken, transport error). */
   serverError: string;
+  /**
+   * The address the account was registered with; non-null swaps the form for
+   * the "check your email to verify" screen. The visitor is NOT signed in —
+   * login stays refused until the email link is consumed.
+   */
+  registeredEmail: string | null;
   isSubmitting: boolean;
   handleSubmit: (event: React.FormEvent) => Promise<void>;
 }
 
 /**
- * Register form logic, shared by both device skins: field state, Zod
- * validation, the server-action call and the post-register navigation.
- *
- * `POST /auth/register` only answers with a message and no session, so a
- * successful submit lands on the login page with `returnUrl` preserved —
- * the visitor signs in explicitly before reaching the target.
+ * Register form logic shared by both device skins. `POST /auth/register`
+ * only answers with a message, so a successful submit swaps the form for the
+ * verification-pending screen (`registeredEmail`) — the account cannot sign
+ * in until the emailed link is consumed.
  */
-export function useRegisterForm({
-  returnUrl,
-}: { returnUrl?: string } = {}): RegisterFormController {
+export function useRegisterForm(): RegisterFormController {
   const { translate } = useLocale();
-  const { notify } = useToast();
-  const router = useRouter();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -61,6 +58,7 @@ export function useRegisterForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
   const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
 
   const schema = useMemo(() => createRegisterSchema(translate), [translate]);
   const validation = schema.safeParse({ name, email, phone, password, confirmPassword });
@@ -97,15 +95,14 @@ export function useRegisterForm({
           return;
         }
 
-        notify(translate("auth.register.success_please_login"), { variant: "success" });
-        router.push(buildLoginUrl(returnUrl));
+        setRegisteredEmail(email.trim());
       } catch {
         setServerError(translate("auth.register.error_server"));
       } finally {
         setIsSubmitting(false);
       }
     },
-    [isValid, termsAccepted, name, email, phone, password, router, notify, translate, returnUrl],
+    [isValid, termsAccepted, name, email, phone, password, translate],
   );
 
   return {
@@ -131,6 +128,7 @@ export function useRegisterForm({
     termsError:
       touched && !termsAccepted ? translate("auth.register.error_terms_required") : undefined,
     serverError,
+    registeredEmail,
     isSubmitting,
     handleSubmit,
   };

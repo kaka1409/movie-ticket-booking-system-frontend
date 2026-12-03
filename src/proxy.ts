@@ -46,7 +46,10 @@ function buildPolicy(nonce: string): string {
     "default-src 'self'",
     // `strict-dynamic` + nonce: the nonce'd bootstrap loads every chunk Next
     // needs, so `'self'` is redundant for modern browsers (kept for CSP2).
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    // GIS sign-in: gsi/client is loaded by a plain <script> tag (no nonce),
+    // the button itself lives in an accounts.google.com iframe, and the
+    // client beacons back to the same origin.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://accounts.google.com https://www.gstatic.com${isDev ? " 'unsafe-eval'" : ""}`,
     // qr-scanner decodes inside a Web Worker built from a blob: URL.
     "worker-src 'self' blob:",
     // Tailwind v4 injects <style> tags at runtime; Next stamps the nonce on the
@@ -54,8 +57,8 @@ function buildPolicy(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${IMG_SOURCES}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${connectSources.join(" ")}`,
-    "frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
+    `connect-src 'self' ${connectSources.join(" ")} https://accounts.google.com`,
+    "frame-src 'self' https://accounts.google.com https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -5,6 +5,8 @@ import { Mail } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useLoginForm } from "@/features/auth/hooks/useLoginForm";
 import { buildLoginUrl, buildRegisterUrl } from "@/features/auth/utils";
+import EmailNotVerifiedNotice from "@/components/shared/auth/EmailNotVerifiedNotice";
+import GoogleSignIn from "@/components/shared/auth/GoogleSignIn";
 
 import InputField from "@/components/ui/InputField";
 import PasswordField from "@/components/ui/PasswordField";
@@ -30,6 +32,8 @@ export default function LoginForm({ returnUrl }: { returnUrl?: string }) {
     emailError,
     passwordError,
     serverError,
+    emailNotVerified,
+    clearEmailNotVerified,
     isSubmitting,
     handleSubmit,
   } = useLoginForm({ returnUrl });
@@ -54,42 +58,52 @@ export default function LoginForm({ returnUrl }: { returnUrl?: string }) {
         className="mt-6"
       />
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
-        <InputField
-          type="email"
-          value={email}
-          onChange={setEmail}
-          placeholder={translate("auth.login.email")}
-          icon={Mail}
-          autoComplete="email"
-          inputMode="email"
-          error={emailError}
-        />
+      <div className="mt-5">
+        <GoogleSignIn returnUrl={returnUrl} />
+      </div>
 
-        <div>
-          <PasswordField
-            value={password}
-            onChange={setPassword}
-            placeholder={translate("auth.login.password")}
-            autoComplete="current-password"
-            error={passwordError}
-          />
-          <div className="mt-1.5 flex justify-end">
-            <Link
-              href="/forgot-password"
-              className="text-xs font-semibold text-(--color-gold) transition-colors underline underline-offset-2 hover:text-(--color-gold-light)"
-            >
-              {translate("auth.login.forgot")}
-            </Link>
-          </div>
+      {emailNotVerified ? (
+        <div className="mt-5">
+          <EmailNotVerifiedNotice email={email} onBack={clearEmailNotVerified} />
         </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+          <InputField
+            type="email"
+            value={email}
+            onChange={setEmail}
+            placeholder={translate("auth.login.email")}
+            icon={Mail}
+            autoComplete="email"
+            inputMode="email"
+            error={emailError}
+          />
 
-        {serverError && <ErrorAlert message={serverError} />}
+          <div>
+            <PasswordField
+              value={password}
+              onChange={setPassword}
+              placeholder={translate("auth.login.password")}
+              autoComplete="current-password"
+              error={passwordError}
+            />
+            <div className="mt-1.5 flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-(--color-gold) transition-colors underline underline-offset-2 hover:text-(--color-gold-light)"
+              >
+                {translate("auth.login.forgot")}
+              </Link>
+            </div>
+          </div>
 
-        <Button type="submit" variant="primary" size="lg" loading={isSubmitting}>
-          {translate("auth.login.login_btn")}
-        </Button>
-      </form>
+          {serverError && <ErrorAlert message={serverError} />}
+
+          <Button type="submit" variant="primary" size="lg" loading={isSubmitting}>
+            {translate("auth.login.login_btn")}
+          </Button>
+        </form>
+      )}
 
       <p className="mt-5 text-center text-xs text-(--color-text-muted)">
         {translate("auth.login.no_account")}{" "}

@@ -19,6 +19,12 @@ export interface LoginFormController {
   passwordError?: string;
   /** Server-side failure message (invalid credentials, transport error). */
   serverError: string;
+  /**
+   * Set when the backend answers 403 `EMAIL_NOT_VERIFIED`: the form is swapped
+   * for the verify-your-email notice (with resend) until dismissed or resubmitted.
+   */
+  emailNotVerified: boolean;
+  clearEmailNotVerified: () => void;
   isSubmitting: boolean;
   handleSubmit: (event: React.FormEvent) => Promise<void>;
 }
@@ -42,6 +48,7 @@ export function useLoginForm({ returnUrl }: { returnUrl?: string } = {}): LoginF
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
   const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
+  const [emailNotVerified, setEmailNotVerified] = useState(false);
 
   const schema = useMemo(() => createLoginSchema(translate), [translate]);
   const validation = schema.safeParse({ email, password });
@@ -54,6 +61,7 @@ export function useLoginForm({ returnUrl }: { returnUrl?: string } = {}): LoginF
       setTouched(true);
       setServerError("");
       setServerFieldErrors({});
+      setEmailNotVerified(false);
       if (!isValid) return;
 
       setIsSubmitting(true);
@@ -70,6 +78,10 @@ export function useLoginForm({ returnUrl }: { returnUrl?: string } = {}): LoginF
           setServerError(translate("auth.login.error_invalid_credentials"));
         } else if (loginResult.code === "ACCOUNT_BANNED") {
           setServerError(translate("auth.login.error_account_banned"));
+        } else if (loginResult.code === "EMAIL_NOT_VERIFIED") {
+          // Dedicated state, not a banner: the credentials were right, the
+          // account just needs its email link — the form swaps to a resend UI.
+          setEmailNotVerified(true);
         } else if (loginResult.code === "VALIDATION_ERROR") {
           setServerFieldErrors(fieldErrorsFromDetails(loginResult.details));
           if (!loginResult.details?.length) setServerError(loginResult.error);
@@ -93,6 +105,8 @@ export function useLoginForm({ returnUrl }: { returnUrl?: string } = {}): LoginF
     emailError: touched ? (serverFieldErrors.email ?? fieldErrors.email?.[0]) : undefined,
     passwordError: touched ? (serverFieldErrors.password ?? fieldErrors.password?.[0]) : undefined,
     serverError,
+    emailNotVerified,
+    clearEmailNotVerified: () => setEmailNotVerified(false),
     isSubmitting,
     handleSubmit,
   };

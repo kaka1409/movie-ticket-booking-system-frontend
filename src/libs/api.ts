@@ -116,13 +116,13 @@ async function fetchApiOnce<T, M extends object = Record<string, unknown>>(
 
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    // A Bearer 401 gets one refresh-and-retry before it counts as a dead
-    // session — the wrapper below owns that decision, so the first attempt
-    // must not announce the logout yet.
+    // A 401 gets one refresh-and-retry before it counts as a dead session —
+    // the wrapper below owns that decision. Bearer-less browser calls retry
+    // too: the refresher trades the refresh cookie for a Bearer.
     const mayRetry =
       response.status === 401 &&
       !isRetry &&
-      token !== undefined &&
+      (token !== undefined || hasAccessTokenRefresher()) &&
       typeof window !== "undefined" &&
       hasAccessTokenRefresher();
     if (response.status === 401 && !mayRetry) notifyUnauthorized(path);
@@ -174,7 +174,9 @@ export async function apiFetch<T, M extends object = Record<string, unknown>>(
   cookie?: string,
 ): Promise<ApiResponse<T, M>> {
   const first = await fetchApiOnce<T, M>(path, options, token, cookie, false);
-  if (!("error" in first) || first.error.status !== 401 || token === undefined) return first;
+  const canRefresh =
+    token !== undefined || (typeof window !== "undefined" && hasAccessTokenRefresher());
+  if (!("error" in first) || first.error.status !== 401 || !canRefresh) return first;
 
   const freshToken = await refreshAccessToken();
   if (!freshToken || freshToken === token) {

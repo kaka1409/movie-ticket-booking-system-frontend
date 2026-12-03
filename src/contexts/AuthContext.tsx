@@ -11,7 +11,11 @@ import {
   type ReactNode,
 } from "react";
 import { refreshAction } from "@/features/auth/action";
-import { registerAccessTokenRefresher, UNAUTHORIZED_EVENT } from "@/libs/api-contract";
+import {
+  refreshAccessToken,
+  registerAccessTokenRefresher,
+  UNAUTHORIZED_EVENT,
+} from "@/libs/api-contract";
 import type { User } from "@/features/auth/types";
 
 interface AuthContextType {
@@ -34,22 +38,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // resurrect a session the user just replaced or cleared.
   const sessionEpochRef = useRef(0);
 
+  // apiFetch's 401 path calls this to trade the refresh cookie for a new
+  // access token — concurrent 401s share one rotation. Registered BEFORE the
+  // mount restore so it joins the same single-flight: two parallel refreshes
+  // would race the cookie jar onto a revoked token.
+  useEffect(() => {
+    registerAccessTokenRefresher(async () => {
+      const epoch = sessionEpochRef.current;
+      const restore = async () => {
+        const result = await refreshAction();
+        if (!result.success) return null;
+        // A login/logout that landed mid-refresh owns the session now.
+        if (epoch !== sessionEpochRef.current) return null;
+        setToken(result.data.accessToken);
+        setUser(result.data.user);
+        return result.data.accessToken;
+      };
+      const first = await restore();
+      if (first) return first;
+      // A 'raced' rotation — a parallel refresh already swapped the cookie —
+      // answers 401 even though the session is alive. One delayed retry reads
+      // the rotated cookie and heals it; a genuinely dead session just fails
+      // twice before the caller logs out.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return restore();
+    });
+    return () => registerAccessTokenRefresher(null);
+  }, []);
+
   useEffect(() => {
     const epoch = sessionEpochRef.current;
-    refreshAction()
-      .then((result) => {
-        if (epoch !== sessionEpochRef.current) return;
-        if (result.success) {
-          setToken(result.data.accessToken);
-          setUser(result.data.user);
-        }
-      })
-      .catch((error: unknown) => {
-        console.warn("Session restore failed:", error);
-      })
-      .finally(() => {
-        if (epoch === sessionEpochRef.current) setIsLoading(false);
-      });
+    // Go through refreshAccessToken (not refreshAction directly) so the mount
+    // restore shares the single-flight with any 401-triggered refresh — a
+    // second concurrent rotation is what regresses the cookie onto a revoked
+    // token and loops the session back to the login prompt.
+    refreshAccessToken().finally(() => {
+      if (epoch === sessionEpochRef.current) setIsLoading(false);
+    });
   }, []);
 
   const setAuth = useCallback((user: User, token: string) => {
@@ -62,22 +87,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sessionEpochRef.current += 1;
     setToken(null);
     setUser(null);
-  }, []);
-
-  // apiFetch's 401 path calls this to trade the refresh cookie for a new
-  // access token before giving up — concurrent 401s share one rotation.
-  useEffect(() => {
-    registerAccessTokenRefresher(async () => {
-      const epoch = sessionEpochRef.current;
-      const result = await refreshAction();
-      if (!result.success) return null;
-      // A login/logout that landed mid-refresh owns the session now.
-      if (epoch !== sessionEpochRef.current) return null;
-      setToken(result.data.accessToken);
-      setUser(result.data.user);
-      return result.data.accessToken;
-    });
-    return () => registerAccessTokenRefresher(null);
   }, []);
 
   // Backend answered 401 on an authenticated request — the session is gone

@@ -18,9 +18,8 @@ export default function ForgotPasswordLoading() {
       </div>
 
       {/*
-        Desktop: body only — the auth layout paints the card. No tabs here; the
-        disabled submit and the "still being built" note keep their boxes.
-        `SkeletonBar` because the form column is `.surface-raised`.
+        Desktop: body only — the auth layout paints the card. `SkeletonBar`
+        because the form column is `.surface-raised`.
       */}
       <div className="hidden md:block">
         <div className="mx-auto w-full max-w-md lg:max-w-none">
@@ -30,14 +29,6 @@ export default function ForgotPasswordLoading() {
           <div className="mt-6 space-y-4">
             <SkeletonBar className="h-[54px] rounded-xl" />
             <SkeletonBar className="h-[52px] rounded-2xl" />
-
-            <div className="flex items-start gap-2.5 rounded-xl border border-(--color-border) px-4 py-3">
-              <SkeletonBar className="mt-0.5 h-4 w-4 shrink-0 rounded-full" />
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <SkeletonBar className="h-3 w-full rounded-full" />
-                <SkeletonBar className="h-3 w-1/2 rounded-full" />
-              </div>
-            </div>
           </div>
 
           <SkeletonBar className="mx-auto mt-5 h-3 w-40 rounded-full" />

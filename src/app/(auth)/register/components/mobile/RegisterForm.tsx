@@ -5,6 +5,8 @@ import { Mail, Phone, User } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useRegisterForm } from "@/features/auth/hooks/useRegisterForm";
 import { buildLoginUrl, buildRegisterUrl } from "@/features/auth/utils";
+import VerificationPendingNotice from "@/components/shared/auth/VerificationPendingNotice";
+import GoogleSignIn from "@/components/shared/auth/GoogleSignIn";
 
 import Logo from "@/components/ui/Logo";
 import InputField from "@/components/ui/InputField";
@@ -43,9 +45,22 @@ export default function RegisterForm({ returnUrl }: { returnUrl?: string }) {
     confirmError,
     termsError,
     serverError,
+    registeredEmail,
     isSubmitting,
     handleSubmit,
-  } = useRegisterForm({ returnUrl });
+  } = useRegisterForm();
+
+  if (registeredEmail) {
+    return (
+      <VerificationPendingNotice
+        title={translate("auth.register.verify_title")}
+        description={translate("auth.register.verify_desc").replace("{email}", registeredEmail)}
+        email={registeredEmail}
+        loginHref={buildLoginUrl(returnUrl)}
+        loginLabel={translate("auth.register.verify_login")}
+      />
+    );
+  }
 
   return (
     <div className="w-full max-w-md mx-auto animate-fade-in">
@@ -71,6 +86,10 @@ export default function RegisterForm({ returnUrl }: { returnUrl?: string }) {
           key === "login" ? buildLoginUrl(returnUrl) : buildRegisterUrl(returnUrl)
         }
       />
+
+      <div className="mt-6">
+        <GoogleSignIn returnUrl={returnUrl} />
+      </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <InputField

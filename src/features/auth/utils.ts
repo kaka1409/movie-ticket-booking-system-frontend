@@ -21,7 +21,13 @@ export function buildRegisterUrl(returnUrl?: string | null): string {
  * Auth entry points — never a valid post-auth target: the visitor would land
  * back on the form they just cleared.
  */
-const AUTH_ENTRY_PATHS = ["/login", "/register", "/forgot-password"] as const;
+const AUTH_ENTRY_PATHS = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+] as const;
 
 /**
  * Sanitize a post-login redirect target (open-redirect guard). Only

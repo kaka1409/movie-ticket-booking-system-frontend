@@ -121,7 +121,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     </div>
                   </div>
 
-                  {/* Indicator dots: Desktop only */}
                   <div
                     className="hidden items-center gap-2 pt-2 lg:flex"
                     role="tablist"

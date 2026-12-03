@@ -12,11 +12,14 @@ import { z } from "zod";
 const publicEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.string().trim().url().optional(),
   NEXT_PUBLIC_BACKEND_URL: z.string().trim().url().optional(),
+  /** Google OAuth client id for the GIS button; unset hides Google sign-in. */
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
 });
 
 const parsed = publicEnvSchema.safeParse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_BACKEND_URL: process.env.NEXT_PUBLIC_BACKEND_URL,
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
 });
 
 if (!parsed.success) {
@@ -36,5 +39,7 @@ export const publicEnv = {
    * while guessing `<host>:8080` would point at the visitor's own machine.
    */
   backendUrl: parsed.data.NEXT_PUBLIC_BACKEND_URL ?? null,
+  /** Google OAuth client id, or `null` when Google sign-in is not configured. */
+  googleClientId: parsed.data.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? null,
   isProduction: process.env.NODE_ENV === "production",
 } as const;
