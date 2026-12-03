@@ -4,15 +4,18 @@ import {
   Clapperboard,
   Sparkles,
   CreditCard,
+  Inbox,
   LayoutDashboard,
   MessagesSquare,
   Package,
   Popcorn,
   Receipt,
+  Scale,
   ScanLine,
   Settings,
   Tags,
   Ticket,
+  Undo2,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -60,6 +63,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     labelKey: "admin.nav.transactions",
     items: [
       { labelKey: "admin.nav.transactions_list", href: "/admin/transactions", Icon: Receipt },
+      { labelKey: "admin.nav.refunds", href: "/admin/refunds", Icon: Undo2 },
       { labelKey: "admin.nav.tickets", href: "/admin/tickets", Icon: Ticket },
       { labelKey: "admin.nav.payment_methods", href: "/admin/payment-methods", Icon: CreditCard },
     ],
@@ -68,6 +72,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     labelKey: "admin.nav.users",
     items: [
       { labelKey: "admin.nav.customers", href: "/admin/users", Icon: Users },
+      { labelKey: "admin.nav.contact_messages", href: "/admin/contact-messages", Icon: Inbox },
       { labelKey: "admin.nav.reviews", href: "/admin/reviews", Icon: MessagesSquare },
     ],
   },
@@ -75,6 +80,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     labelKey: "admin.nav.system",
     items: [
       { labelKey: "admin.nav.check_in", href: "/admin/check-in", Icon: ScanLine },
+      { labelKey: "admin.nav.reconciliations", href: "/admin/reconciliations", Icon: Scale },
       { labelKey: "admin.nav.settings", href: "/admin/settings", Icon: Settings },
     ],
   },
